@@ -115,9 +115,8 @@ set(XGEMS_DEMOS_DIR  ${CMAKE_SOURCE_DIR}/demos)
 set(XGEMS_DOCS_DIR   ${CMAKE_SOURCE_DIR}/docs)
 set(XGEMS_TESTS_DIR  ${CMAKE_SOURCE_DIR}/tests)
 
-# Set the include directories
-include_directories(${CMAKE_SOURCE_DIR})
-#include_directories(${EIGEN3_INCLUDE_DIR})
+# Find xGEMS dependencies
+include(xGEMSFindDeps)
 
 # Set the local directory where the third-party libraries are installed
 set(THIRDPARTY_INSTALL_PREFIX ${CMAKE_BINARY_DIR}/thirdparty/install)
@@ -128,8 +127,15 @@ include_directories(${THIRDPARTY_INSTALL_PREFIX}/include)
 # Set the link directories for third-party libraries
 link_directories(${THIRDPARTY_INSTALL_PREFIX}/lib)
 
-# Find xGEMS dependencies
-include(xGEMSFindDeps)
+if(TARGET GEMS3K::GEMS3K)
+    get_target_property(GEMS3K_INC GEMS3K::GEMS3K INTERFACE_INCLUDE_DIRECTORIES)
+    if(GEMS3K_INC)
+        include_directories(BEFORE ${GEMS3K_INC})
+    endif()
+endif()
+
+# Ensure local source directory is searched before external/conda includes
+include_directories(BEFORE ${CMAKE_SOURCE_DIR})
 
 # Set some necessary definitions
 add_definitions(-DNODEARRAYLEVEL)

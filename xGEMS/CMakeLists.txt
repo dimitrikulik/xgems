@@ -12,6 +12,8 @@ endif()
 
 # Compile the C++ source code into object files
 add_library(XGEMS_OBJECT OBJECT ${HPP_FILES} ${CPP_FILES})
+target_link_libraries(XGEMS_OBJECT PUBLIC GEMS3K::GEMS3K)
+target_include_directories(XGEMS_OBJECT BEFORE PUBLIC ${CMAKE_SOURCE_DIR})
 
 # Check if a shared library must be built
 if(XGEMS_BUILD_SHARED_LIBS)
