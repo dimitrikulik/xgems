@@ -1810,6 +1810,212 @@ Activate multiple suppressed species given in the list.
 
     engine.activate_multiple_species(['ClO4-', 'Cl-'])
 )doc")
+            // Modernized EIL / SACT / multi-surface sorption model dict/map API
+            .def("num_sorption_phases", &ChemicalEngineMaps::num_sorption_phases,
+                 "Return the number of sorption phases in the chemical system.")
+            .def("num_sorption_species", &ChemicalEngineMaps::num_sorption_species,
+                 "Return the total number of surface/sorption species in the chemical system.")
+            .def("num_surface_types", &ChemicalEngineMaps::num_surface_types,
+                 "Return the maximum number of surface types per sorption phase (MNST).")
+            .def("sorption_phase_names", &ChemicalEngineMaps::sorption_phase_names,
+                 "Return the list of sorption phase names.")
+            .def("effective_electrolyte_valency", &ChemicalEngineMaps::effective_electrolyte_valency,
+                 "Return the effective electrolyte valency (ez) used in diffuse layer calculations.")
+
+            .def("sorbent_specific_surface_areas", &ChemicalEngineMaps::sorbent_specific_surface_areas,
+                 "Return {phase: specific_surface_area_m2_per_g} for all sorption phases.")
+            .def("set_sorbent_specific_surface_area", &ChemicalEngineMaps::set_sorbent_specific_surface_area,
+                 py::arg("phase"), py::arg("value"),
+                 "Set the sorbent specific surface area (m2/g) for the named sorption phase.")
+            .def("sorbent_masses_grams", &ChemicalEngineMaps::sorbent_masses_grams,
+                 "Return {phase: sorbent_mass_g} for all sorption phases.")
+            .def("sorption_carrier_moles", &ChemicalEngineMaps::sorption_carrier_moles,
+                 "Return {phase: carrier_moles} for all sorption phases.")
+
+            .def("surface_type_area_fractions", &ChemicalEngineMaps::surface_type_area_fractions,
+                 "Return {phase: {ist: area_fraction}} for active surface types.")
+            .def("set_surface_type_area_fraction", &ChemicalEngineMaps::set_surface_type_area_fraction,
+                 py::arg("phase"), py::arg("ist"), py::arg("value"),
+                 "Set the surface type area fraction for phase and surface type index ist.")
+
+            .def("tournassat_A1", &ChemicalEngineMaps::tournassat_A1,
+                 "Return {phase: {ist: A1_nm}} for active surface types.")
+            .def("set_tournassat_A1", &ChemicalEngineMaps::set_tournassat_A1,
+                 py::arg("phase"), py::arg("ist"), py::arg("value"),
+                 "Set Tournassat parameter A1 (nm) for phase and surface type index ist.")
+            .def("tournassat_A2", &ChemicalEngineMaps::tournassat_A2,
+                 "Return {phase: {ist: A2_nm}} for active surface types.")
+            .def("set_tournassat_A2", &ChemicalEngineMaps::set_tournassat_A2,
+                 py::arg("phase"), py::arg("ist"), py::arg("value"),
+                 "Set Tournassat parameter A2 (nm) for phase and surface type index ist.")
+            .def("tournassat_A3", &ChemicalEngineMaps::tournassat_A3,
+                 "Return {phase: {ist: A3_nm}} for active surface types.")
+            .def("set_tournassat_A3", &ChemicalEngineMaps::set_tournassat_A3,
+                 py::arg("phase"), py::arg("ist"), py::arg("value"),
+                 "Set Tournassat parameter A3 (nm) for phase and surface type index ist.")
+
+            .def("capacitances_C1", &ChemicalEngineMaps::capacitances_C1,
+                 "Return {phase: {ist: C1_F_m2}} for active surface types.")
+            .def("set_capacitance_C1", &ChemicalEngineMaps::set_capacitance_C1,
+                 py::arg("phase"), py::arg("ist"), py::arg("value"),
+                 "Set inner Helmholtz capacitance C1 (F/m2) for phase and surface type index ist.")
+            .def("capacitances_C2", &ChemicalEngineMaps::capacitances_C2,
+                 "Return {phase: {ist: C2_F_m2}} for active surface types.")
+            .def("set_capacitance_C2", &ChemicalEngineMaps::set_capacitance_C2,
+                 py::arg("phase"), py::arg("ist"), py::arg("value"),
+                 "Set outer Helmholtz capacitance C2 (F/m2) for phase and surface type index ist.")
+            .def("capacitances_C3", &ChemicalEngineMaps::capacitances_C3,
+                 "Return {phase: {ist: C3_F_m2}} for active surface types.")
+            .def("set_capacitance_C3", &ChemicalEngineMaps::set_capacitance_C3,
+                 py::arg("phase"), py::arg("ist"), py::arg("value"),
+                 "Set third layer capacitance C3 (F/m2) for phase and surface type index ist.")
+
+            .def("slip_plane_fractions", &ChemicalEngineMaps::slip_plane_fractions,
+                 "Return {phase: {ist: slip_plane_fraction}} for active surface types.")
+            .def("set_slip_plane_fraction", &ChemicalEngineMaps::set_slip_plane_fraction,
+                 py::arg("phase"), py::arg("ist"), py::arg("value"),
+                 "Set slip-plane fraction (fzpSpd) for phase and surface type index ist.")
+            .def("permanent_charge_densities", &ChemicalEngineMaps::permanent_charge_densities,
+                 "Return {phase: {ist: sigma0_C_m2}} for active surface types.")
+            .def("set_permanent_charge_density", &ChemicalEngineMaps::set_permanent_charge_density,
+                 py::arg("phase"), py::arg("ist"), py::arg("value"),
+                 "Set permanent charge density sigma0 (C/m2) for phase and surface type index ist.")
+            .def("permanent_charge_capacities", &ChemicalEngineMaps::permanent_charge_capacities,
+                 "Return {phase: {ist: cec_eq_kg}} for active surface types.")
+            .def("set_permanent_charge_capacity", &ChemicalEngineMaps::set_permanent_charge_capacity,
+                 py::arg("phase"), py::arg("ist"), py::arg("value"),
+                 "Set permanent charge capacity (eq/kg) for phase and surface type index ist.")
+
+            .def("eil_model_codes", &ChemicalEngineMaps::eil_model_codes,
+                 "Return {phase: {ist: eil_code}} for active surface types.")
+            .def("set_eil_model_code", &ChemicalEngineMaps::set_eil_model_code,
+                 py::arg("phase"), py::arg("ist"), py::arg("code"),
+                 "Set single-character EIL model code for phase and surface type index ist.")
+            .def("sact_model_codes", &ChemicalEngineMaps::sact_model_codes,
+                 "Return {phase: {ist: sact_code}} for active surface types.")
+            .def("set_sact_model_code", &ChemicalEngineMaps::set_sact_model_code,
+                 py::arg("phase"), py::arg("ist"), py::arg("code"),
+                 "Set single-character SACT model code for phase and surface type index ist.")
+
+            .def("site_densities", &ChemicalEngineMaps::site_densities,
+                 "Return {phase: {iss: density}} for active surface site types.")
+            .def("set_site_density", &ChemicalEngineMaps::set_site_density,
+                 py::arg("phase"), py::arg("iss"), py::arg("value"),
+                 "Set surface site density for phase and site index iss.")
+            .def("site_capacities", &ChemicalEngineMaps::site_capacities,
+                 "Return {phase: {iss: capacity}} for active surface site types.")
+            .def("set_site_capacity", &ChemicalEngineMaps::set_site_capacity,
+                 py::arg("phase"), py::arg("iss"), py::arg("value"),
+                 "Set surface site capacity for phase and site index iss.")
+            .def("site_surface_types", &ChemicalEngineMaps::site_surface_types,
+                 "Return {phase: {iss: ist}} mapping active site indices to surface type indices.")
+            .def("set_site_surface_type", &ChemicalEngineMaps::set_site_surface_type,
+                 py::arg("phase"), py::arg("iss"), py::arg("ist"),
+                 "Set the surface type index ist for phase and site index iss.")
+
+            .def("sorption_species_surface_types", &ChemicalEngineMaps::sorption_species_surface_types,
+                 "Return {phase: {species: ist}} for all sorption species.")
+            .def("sorption_species_site_types", &ChemicalEngineMaps::sorption_species_site_types,
+                 "Return {phase: {species: iss}} for all sorption species.")
+            .def("sorption_species_denticity_counts", &ChemicalEngineMaps::sorption_species_denticity_counts,
+                 "Return {phase: {species: total_denticity}} for all sorption species.")
+            .def("sorption_species_denticities", &ChemicalEngineMaps::sorption_species_denticities,
+                 "Return {phase: {species: {iss: denticity}}} for all sorption species and non-zero site denticities.")
+            .def("set_sorption_species_denticity", &ChemicalEngineMaps::set_sorption_species_denticity,
+                 py::arg("species"), py::arg("phase"), py::arg("iss"), py::arg("denticity"),
+                 "Set denticity for sorption species in phase on site index iss.")
+
+            .def("sorption_species_charges_A", &ChemicalEngineMaps::sorption_species_charges_A,
+                 "Return {phase: {species: charge_A}} for all sorption species.")
+            .def("set_sorption_species_charge_A", &ChemicalEngineMaps::set_sorption_species_charge_A,
+                 py::arg("species"), py::arg("phase"), py::arg("value"),
+                 "Set plane A / 0 charge for sorption species in phase.")
+            .def("sorption_species_charges_B", &ChemicalEngineMaps::sorption_species_charges_B,
+                 "Return {phase: {species: charge_B}} for all sorption species.")
+            .def("set_sorption_species_charge_B", &ChemicalEngineMaps::set_sorption_species_charge_B,
+                 py::arg("species"), py::arg("phase"), py::arg("value"),
+                 "Set plane B / 1 charge for sorption species in phase.")
+            .def("sorption_species_charges_C", &ChemicalEngineMaps::sorption_species_charges_C,
+                 "Return {phase: {species: charge_C}} for all sorption species.")
+            .def("set_sorption_species_charge_C", &ChemicalEngineMaps::set_sorption_species_charge_C,
+                 py::arg("species"), py::arg("phase"), py::arg("value"),
+                 "Set plane C / 2 charge for sorption species in phase.")
+            .def("sorption_species_charge_balances", &ChemicalEngineMaps::sorption_species_charge_balances,
+                 "Return {phase: {species: total_charge}} for all sorption species.")
+
+            .def("sorption_species_max_coverage_densities", &ChemicalEngineMaps::sorption_species_max_coverage_densities,
+                 "Return {phase: {species: max_coverage_density}} for all sorption species.")
+            .def("set_sorption_species_max_coverage_density", &ChemicalEngineMaps::set_sorption_species_max_coverage_density,
+                 py::arg("species"), py::arg("phase"), py::arg("value"),
+                 "Set maximum coverage density for sorption species in phase.")
+            .def("sorption_species_sact_param1", &ChemicalEngineMaps::sorption_species_sact_param1,
+                 "Return {phase: {species: param1}} for all sorption species.")
+            .def("set_sorption_species_sact_param1", &ChemicalEngineMaps::set_sorption_species_sact_param1,
+                 py::arg("species"), py::arg("phase"), py::arg("value"),
+                 "Set SACT isotherm parameter 1 for sorption species in phase.")
+            .def("sorption_species_sact_param2", &ChemicalEngineMaps::sorption_species_sact_param2,
+                 "Return {phase: {species: param2}} for all sorption species.")
+            .def("set_sorption_species_sact_param2", &ChemicalEngineMaps::set_sorption_species_sact_param2,
+                 py::arg("species"), py::arg("phase"), py::arg("value"),
+                 "Set SACT isotherm parameter 2 for sorption species in phase.")
+            .def("sorption_species_sact_param3", &ChemicalEngineMaps::sorption_species_sact_param3,
+                 "Return {phase: {species: param3}} for all sorption species.")
+            .def("set_sorption_species_sact_param3", &ChemicalEngineMaps::set_sorption_species_sact_param3,
+                 py::arg("species"), py::arg("phase"), py::arg("value"),
+                 "Set SACT isotherm parameter 3 for sorption species in phase.")
+            .def("sorption_species_sact_codes", &ChemicalEngineMaps::sorption_species_sact_codes,
+                 "Return {phase: {species: sact_code}} for all sorption species.")
+            .def("set_sorption_species_sact_code", &ChemicalEngineMaps::set_sorption_species_sact_code,
+                 py::arg("species"), py::arg("phase"), py::arg("code"),
+                 "Set single-character SACT isotherm code for sorption species in phase.")
+
+            .def("sorption_species_ln_activity_coeffs", &ChemicalEngineMaps::sorption_species_ln_activity_coeffs,
+                 "Return {phase: {species: ln_gamma}} for all sorption species.")
+            .def("sorption_species_ln_sact", &ChemicalEngineMaps::sorption_species_ln_sact,
+                 "Return {phase: {species: ln_sact}} for all sorption species.")
+            .def("sorption_species_ln_exp_f", &ChemicalEngineMaps::sorption_species_ln_exp_f,
+                 "Return {phase: {species: ln_expF}} for all sorption species.")
+            .def("sorption_species_ln_coulomb", &ChemicalEngineMaps::sorption_species_ln_coulomb,
+                 "Return {phase: {species: ln_coulomb}} for all sorption species.")
+
+            .def("diffuse_layer_capacitances", &ChemicalEngineMaps::diffuse_layer_capacitances,
+                 "Return {phase: {ist: C_D_F_m2}} for active surface types.")
+            .def("eil_thicknesses_A", &ChemicalEngineMaps::eil_thicknesses_A,
+                 "Return {phase: {ist: dA_nm}} for active surface types.")
+            .def("eil_thicknesses_B", &ChemicalEngineMaps::eil_thicknesses_B,
+                 "Return {phase: {ist: dB_nm}} for active surface types.")
+            .def("eil_thicknesses_C", &ChemicalEngineMaps::eil_thicknesses_C,
+                 "Return {phase: {ist: dC_nm}} for active surface types.")
+            .def("diffuse_layer_thicknesses", &ChemicalEngineMaps::diffuse_layer_thicknesses,
+                 "Return {phase: {ist: dD_nm}} for active surface types.")
+            .def("slip_plane_thicknesses", &ChemicalEngineMaps::slip_plane_thicknesses,
+                 "Return {phase: {ist: dZ_nm}} for active surface types.")
+
+            .def("surface_charges_mol_A", &ChemicalEngineMaps::surface_charges_mol_A,
+                 "Return {phase: {ist: qA_mol}} for active surface types.")
+            .def("surface_charges_mol_B", &ChemicalEngineMaps::surface_charges_mol_B,
+                 "Return {phase: {ist: qB_mol}} for active surface types.")
+            .def("surface_charges_mol_C", &ChemicalEngineMaps::surface_charges_mol_C,
+                 "Return {phase: {ist: qC_mol}} for active surface types.")
+            .def("surface_charges_mol_D", &ChemicalEngineMaps::surface_charges_mol_D,
+                 "Return {phase: {ist: qD_mol}} for active surface types.")
+
+            .def("surface_potentials_A", &ChemicalEngineMaps::surface_potentials_A,
+                 "Return {phase: {ist: psiA_V}} for active surface types.")
+            .def("surface_potentials_B", &ChemicalEngineMaps::surface_potentials_B,
+                 "Return {phase: {ist: psiB_V}} for active surface types.")
+            .def("surface_potentials_C", &ChemicalEngineMaps::surface_potentials_C,
+                 "Return {phase: {ist: psiC_V}} for active surface types.")
+            .def("surface_potentials_D", &ChemicalEngineMaps::surface_potentials_D,
+                 "Return {phase: {ist: psiD_V}} for active surface types.")
+            .def("surface_potentials_Z", &ChemicalEngineMaps::surface_potentials_Z,
+                 "Return {phase: {ist: psiZ_V}} for active surface types.")
+
+            .def("surface_type_species_moles", &ChemicalEngineMaps::surface_type_species_moles,
+                 "Return {iss: {ist: moles}} for Xfts surface site species mole amounts.")
+            .def("occupied_surface_sites_moles", &ChemicalEngineMaps::occupied_surface_sites_moles,
+                 "Return {iss: {ist: moles}} for Dfts occupied surface sites mole amounts.")
+
             .def("__repr__", [](const ChemicalEngineMaps &self)
              {
                 std::stringstream ss;

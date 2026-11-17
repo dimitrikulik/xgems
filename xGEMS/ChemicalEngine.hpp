@@ -2589,6 +2589,263 @@ class Material;
      */
     auto deltaH0Reaction(VectorConstRef stoich) const -> double;
 
+    // -----------------------------------------------------------------------
+    // Modernized sorption phase models (EIL / SACT / multi-surface SCMs)
+    // -----------------------------------------------------------------------
+
+    /// Returns the total number of dependent components in sorption phases (`Lads`).
+    auto numSorptionSpecies() const -> Index;
+
+    /// Returns the number of sorption phases included in the system (`FIa`).
+    auto numSorptionPhases() const -> Index;
+
+    /// Returns the maximum number of surface types per sorption phase (`FIat` / `MNST`).
+    auto numSurfaceTypes() const -> Index;
+
+    /// Returns the fixed maximum number of surface site types (`NSURFSITES`).
+    auto numSurfaceSiteTypes() const -> Index;
+
+    /// Returns the number of sorption species in sorption phase `ka` (`0 <= ka < numSorptionPhases()`).
+    auto numSorptionSpeciesInPhase(Index ka) const -> Index;
+
+    /// Returns the number of sorption species in sorption phase `phase` (`0` if not a sorption phase).
+    auto numSorptionSpeciesInPhase(std::string phase) const -> Index;
+
+    /// Returns the effective mean-field valency of the aqueous electrolyte (`Zeff`).
+    auto effectiveElectrolyteValency() const -> double;
+
+    /// Converts general phase index `iphase` to sorption phase index `ka`, or `-1` if not a sorption phase.
+    auto indexSorptionPhase(Index iphase) const -> Index;
+
+    /// Converts phase name `phase` to sorption phase index `ka`, or `-1` if not found / not a sorption phase.
+    auto indexSorptionPhase(std::string phase) const -> Index;
+
+    /// Converts sorption phase index `ka` to general phase index `iphase`, or `-1` if invalid.
+    auto indexPhaseFromSorptionPhase(Index ka) const -> Index;
+
+    /// Converts general species index `ispecies` (optionally restricted to sorption phase `ka`, `-1` for any) to sorption species index `ja`, or `-1`.
+    auto indexSorptionSpecies(Index ispecies, Index ka = -1) const -> Index;
+
+    /// Converts species name `species` in sorption phase `ka` to sorption species index `ja`, or `-1`.
+    auto indexSorptionSpecies(std::string species, Index ka) const -> Index;
+
+    /// Converts species name `species` in sorption phase `phase` to sorption species index `ja`, or `-1`.
+    auto indexSorptionSpecies(std::string species, std::string phase) const -> Index;
+
+    /// Converts sorption species index `ja` (`0 <= ja < numSorptionSpecies()`) to general species index `ispecies`, or `-1`.
+    auto indexSpeciesFromSorptionSpecies(Index ja) const -> Index;
+
+    /// Returns the surface type index `ist` assigned to sorption species `ja`, or `-1`.
+    auto sorptionSpeciesSurfaceType(Index ja) const -> Index;
+
+    /// Returns the number of distinct surface site types bound by sorption species `ja` (`0` for carrier/solvent DCs, `-1` if invalid).
+    auto sorptionSpeciesDenticityCount(Index ja) const -> Index;
+
+    /// Returns the primary surface site type index `iss` assigned to sorption species `ja` (`SATX[ja][XL_SI]`), or `-1`.
+    auto sorptionSpeciesSiteType(Index ja) const -> Index;
+
+    /// Returns the unique surface type index `ist` to whose sites all bonds of sorption species `ja` belong, or `-1` if split across multiple surface types.
+    auto indexSurfaceTypeForSorptionSpecies(Index ja) const -> Index;
+
+    /// Returns the specific surface area (m2/g) of sorbent in sorption phase `ka`.
+    auto sorbentSpecificSurfaceArea(Index ka) const -> double;
+
+    /// Returns the specific surface area (m2/g) of sorbent in phase `phase`.
+    auto sorbentSpecificSurfaceArea(std::string phase) const -> double;
+
+    /// Sets the specific surface area (m2/g) of sorbent in sorption phase `ka` (also synchronizes DATABR `aPH`).
+    auto setSorbentSpecificSurfaceArea(Index ka, double value) -> void;
+
+    /// Sets the specific surface area (m2/g) of sorbent in phase `phase` (also synchronizes DATABR `aPH`).
+    auto setSorbentSpecificSurfaceArea(std::string phase, double value) -> void;
+
+    /// Returns surface species `ja` charge `zA` assigned to EIL 0-plane A (`mCDc[ja][0]`).
+    auto surfaceSpeciesChargeA(Index ja) const -> double;
+    /// Sets surface species `ja` charge `zA` on EIL 0-plane A (recomputes `mCDc[ja][CHARGE_BAL]`).
+    auto setSurfaceSpeciesChargeA(Index ja, double value) -> void;
+
+    /// Returns surface species `ja` charge `zB` assigned to EIL 1-plane B (`mCDc[ja][1]`).
+    auto surfaceSpeciesChargeB(Index ja) const -> double;
+    /// Sets surface species `ja` charge `zB` on EIL 1-plane B (recomputes `mCDc[ja][CHARGE_BAL]`).
+    auto setSurfaceSpeciesChargeB(Index ja, double value) -> void;
+
+    /// Returns surface species `ja` charge `zC` assigned to EIL 2-plane C (`mCDc[ja][2]`).
+    auto surfaceSpeciesChargeC(Index ja) const -> double;
+    /// Sets surface species `ja` charge `zC` on EIL 2-plane C (recomputes `mCDc[ja][CHARGE_BAL]`).
+    auto setSurfaceSpeciesChargeC(Index ja, double value) -> void;
+
+    /// Returns balance of surface charges assigned to species `ja` across planes A, B, and C (`mCDc[ja][3]`).
+    auto surfaceSpeciesChargeBalance(Index ja) const -> double;
+
+    /// Returns total site density (1/nm2) of site type `iss` on sorption phase `ka` (`Nfsp[ka][iss][0]`).
+    auto siteDensity(Index ka, Index iss) const -> double;
+    /// Sets total site density (1/nm2) of site type `iss` on sorption phase `ka`.
+    auto setSiteDensity(Index ka, Index iss, double value) -> void;
+
+    /// Returns site capacity (mol/kg sorbent) of site type `iss` on sorption phase `ka` (`Nfsp[ka][iss][1]`).
+    auto siteCapacity(Index ka, Index iss) const -> double;
+    /// Sets site capacity (mol/kg sorbent) of site type `iss` on sorption phase `ka`.
+    auto setSiteCapacity(Index ka, Index iss, double value) -> void;
+
+    /// Returns the surface type index `ist` assigned to site type `iss` on sorption phase `ka`.
+    auto siteSurfaceType(Index ka, Index iss) const -> Index;
+    /// Sets the surface type index `ist` assigned to site type `iss` on sorption phase `ka`.
+    auto setSiteSurfaceType(Index ka, Index iss, Index ist) -> void;
+
+    /// Returns the area fraction of surface type `ist` relative to total surface area of sorption phase `ka`.
+    auto surfaceTypeAreaFraction(Index ka, Index ist) const -> double;
+    /// Sets the area fraction of surface type `ist` relative to total surface area of sorption phase `ka`.
+    auto setSurfaceTypeAreaFraction(Index ka, Index ist, double value) -> void;
+
+    /// Returns Tournassat parameter A1 for clay edge surface type `ist` of sorption phase `ka`.
+    auto tournassatA1(Index ka, Index ist) const -> double;
+    /// Sets Tournassat parameter A1 for clay edge surface type `ist` of sorption phase `ka`.
+    auto setTournassatA1(Index ka, Index ist, double value) -> void;
+
+    /// Returns Tournassat parameter A2 for clay edge surface type `ist` of sorption phase `ka`.
+    auto tournassatA2(Index ka, Index ist) const -> double;
+    /// Sets Tournassat parameter A2 for clay edge surface type `ist` of sorption phase `ka`.
+    auto setTournassatA2(Index ka, Index ist, double value) -> void;
+
+    /// Returns Tournassat parameter A3 for clay edge surface type `ist` of sorption phase `ka`.
+    auto tournassatA3(Index ka, Index ist) const -> double;
+    /// Sets Tournassat parameter A3 for clay edge surface type `ist` of sorption phase `ka`.
+    auto setTournassatA3(Index ka, Index ist, double value) -> void;
+
+    /// Returns capacitance density C1 (F/m2) of EIL 0-layer A on surface type `ist` of sorption phase `ka`.
+    auto capacitanceC1(Index ka, Index ist) const -> double;
+    /// Sets capacitance density C1 (F/m2) of EIL 0-layer A on surface type `ist` of sorption phase `ka`.
+    auto setCapacitanceC1(Index ka, Index ist, double value) -> void;
+
+    /// Returns capacitance density C2 (F/m2) of EIL 1-layer B on surface type `ist` of sorption phase `ka`.
+    auto capacitanceC2(Index ka, Index ist) const -> double;
+    /// Sets capacitance density C2 (F/m2) of EIL 1-layer B on surface type `ist` of sorption phase `ka`.
+    auto setCapacitanceC2(Index ka, Index ist, double value) -> void;
+
+    /// Returns capacitance density C3 (F/m2) of EIL 2-layer C on surface type `ist` of sorption phase `ka`.
+    auto capacitanceC3(Index ka, Index ist) const -> double;
+    /// Sets capacitance density C3 (F/m2) of EIL 2-layer C on surface type `ist` of sorption phase `ka`.
+    auto setCapacitanceC3(Index ka, Index ist, double value) -> void;
+
+    /// Returns slip plane location parameter as fraction of Debye length on surface type `ist` of sorption phase `ka`.
+    auto slipPlaneFraction(Index ka, Index ist) const -> double;
+    /// Sets slip plane location parameter as fraction of Debye length on surface type `ist` of sorption phase `ka`.
+    auto setSlipPlaneFraction(Index ka, Index ist, double value) -> void;
+
+    /// Returns permanent charge density (1/nm2) on surface type `ist` of sorption phase `ka`.
+    auto permanentChargeDensity(Index ka, Index ist) const -> double;
+    /// Sets permanent charge density (1/nm2) on surface type `ist` of sorption phase `ka`.
+    auto setPermanentChargeDensity(Index ka, Index ist, double value) -> void;
+
+    /// Returns permanent charge capacity (eq/kg sorbent) on surface type `ist` of sorption phase `ka`.
+    auto permanentChargeCapacity(Index ka, Index ist) const -> double;
+    /// Sets permanent charge capacity (eq/kg sorbent) on surface type `ist` of sorption phase `ka`.
+    auto setPermanentChargeCapacity(Index ka, Index ist, double value) -> void;
+
+    /// Returns complete coverage density (1/nm2) for surface species `ja` (`MASDJ[ja][0]`).
+    auto maxCoverageDensity(Index ja) const -> double;
+    /// Sets complete coverage density (1/nm2) for surface species `ja`.
+    auto setMaxCoverageDensity(Index ja, double value) -> void;
+
+    /// Returns SACT isotherm parameter 1 for surface species `ja` (`MASDJ[ja][1]`).
+    auto sactIsothermParam1(Index ja) const -> double;
+    /// Sets SACT isotherm parameter 1 for surface species `ja`.
+    auto setSactIsothermParam1(Index ja, double value) -> void;
+
+    /// Returns SACT isotherm parameter 2 for surface species `ja` (`MASDJ[ja][2]`).
+    auto sactIsothermParam2(Index ja) const -> double;
+    /// Sets SACT isotherm parameter 2 for surface species `ja`.
+    auto setSactIsothermParam2(Index ja, double value) -> void;
+
+    /// Returns SACT isotherm parameter 3 for surface species `ja` (`MASDJ[ja][3]`).
+    auto sactIsothermParam3(Index ja) const -> double;
+    /// Sets SACT isotherm parameter 3 for surface species `ja`.
+    auto setSactIsothermParam3(Index ja, double value) -> void;
+
+    /// Returns the denticity (number of bonds) of surface species `ja` to site type `iss`.
+    auto surfaceSpeciesDenticity(Index ja, Index iss) const -> Index;
+    /// Sets the denticity (number of bonds) of surface species `ja` to site type `iss`.
+    auto setSurfaceSpeciesDenticity(Index ja, Index iss, Index denticity) -> void;
+
+    /// Returns the EIL model code character for surface type `ist` on sorption phase `ka`.
+    auto eilModelCode(Index ka, Index ist) const -> char;
+    /// Sets the EIL model code character for surface type `ist` on sorption phase `ka`.
+    auto setEilModelCode(Index ka, Index ist, char code) -> void;
+
+    /// Returns the SACT model code character for surface type `ist` on sorption phase `ka`.
+    auto sactModelCode(Index ka, Index ist) const -> char;
+    /// Sets the SACT model code character for surface type `ist` on sorption phase `ka`.
+    auto setSactModelCode(Index ka, Index ist, char code) -> void;
+
+    /// Returns the SACT equation code character individually for surface species `ja`.
+    auto surfaceSpeciesSactCode(Index ja) const -> char;
+    /// Sets the SACT equation code character individually for surface species `ja`.
+    auto setSurfaceSpeciesSactCode(Index ja, char code) -> void;
+
+    /// Returns effective capacitance density of the diffuse layer (F/m2) on surface type `ist` of sorption phase `ka`.
+    auto diffuseLayerCapacitance(Index ka, Index ist) const -> double;
+    /// Returns effective thickness (nm) of 0-1 A EIL layer on surface type `ist` of sorption phase `ka`.
+    auto eilThicknessA(Index ka, Index ist) const -> double;
+    /// Returns effective thickness (nm) of 0-2 B EIL layer on surface type `ist` of sorption phase `ka`.
+    auto eilThicknessB(Index ka, Index ist) const -> double;
+    /// Returns effective thickness (nm) of 0-3 C EIL layer on surface type `ist` of sorption phase `ka`.
+    auto eilThicknessC(Index ka, Index ist) const -> double;
+    /// Returns effective thickness (nm) of 0-d diffuse EIL layer on surface type `ist` of sorption phase `ka`.
+    auto diffuseLayerThickness(Index ka, Index ist) const -> double;
+    /// Returns effective thickness (nm) of 0-slip plane EIL layer on surface type `ist` of sorption phase `ka`.
+    auto slipPlaneThickness(Index ka, Index ist) const -> double;
+
+    /// Returns ln activity coefficient of sorption species `ja` (`lnSAC[ja][0]`).
+    auto sorptionSpeciesLnActivityCoeff(Index ja) const -> double;
+    /// Returns surface adsorption correction term (`lnSACT`) of sorption species `ja` (`lnSAC[ja][1]`).
+    auto sorptionSpeciesLnSact(Index ja) const -> double;
+    /// Returns ln FFG isotherm exponent of sorption species `ja` (`lnSAC[ja][2]`).
+    auto sorptionSpeciesLnExpF(Index ja) const -> double;
+    /// Returns Coulomb term of sorption species `ja` (`lnSAC[ja][3]`).
+    auto sorptionSpeciesLnCoulomb(Index ja) const -> double;
+
+    /// Returns surface adsorption correction term (`lnSACT`) for general species `ispecies`.
+    auto speciesLnSact(Index ispecies) const -> double;
+    /// Returns ln FFG isotherm exponent for general species `ispecies`.
+    auto speciesLnExpF(Index ispecies) const -> double;
+    /// Returns Coulomb term (`CTerms`) for general species `ispecies`.
+    auto speciesLnCoulomb(Index ispecies) const -> double;
+
+    /// Returns sorbent mass (g) for phase index `iphase` (`FWGTS[iphase]`).
+    auto sorbentMassGrams(Index iphase) const -> double;
+    /// Returns sorbent mass (g) for phase name `phase`.
+    auto sorbentMassGrams(std::string phase) const -> double;
+
+    /// Returns carrier mole amount (mol) in asymmetric phase `iphase` (`XFA[iphase]`).
+    auto phaseCarrierMoles(Index iphase) const -> double;
+    /// Returns carrier mole amount (mol) in asymmetric phase `phase`.
+    auto phaseCarrierMoles(std::string phase) const -> double;
+
+    /// Returns total EIL charge (mol) on plane A (0) for surface type `ist` of sorption phase `ka`.
+    auto surfaceChargeMolA(Index ka, Index ist) const -> double;
+    /// Returns total EIL charge (mol) on plane B (1) for surface type `ist` of sorption phase `ka`.
+    auto surfaceChargeMolB(Index ka, Index ist) const -> double;
+    /// Returns total EIL charge (mol) on plane C (2) for surface type `ist` of sorption phase `ka`.
+    auto surfaceChargeMolC(Index ka, Index ist) const -> double;
+    /// Returns total EIL charge (mol) on diffuse plane D for surface type `ist` of sorption phase `ka`.
+    auto surfaceChargeMolD(Index ka, Index ist) const -> double;
+
+    /// Returns relative electrostatic potential (V) on plane A (0) for surface type `ist` of sorption phase `ka`.
+    auto surfacePotentialA(Index ka, Index ist) const -> double;
+    /// Returns relative electrostatic potential (V) on plane B (1) for surface type `ist` of sorption phase `ka`.
+    auto surfacePotentialB(Index ka, Index ist) const -> double;
+    /// Returns relative electrostatic potential (V) on plane C (2) for surface type `ist` of sorption phase `ka`.
+    auto surfacePotentialC(Index ka, Index ist) const -> double;
+    /// Returns relative electrostatic potential (V) on diffuse plane D for surface type `ist` of sorption phase `ka`.
+    auto surfacePotentialD(Index ka, Index ist) const -> double;
+    /// Returns relative electrostatic potential (V) on slip plane Z for surface type `ist` of sorption phase `ka`.
+    auto surfacePotentialZ(Index ka, Index ist) const -> double;
+
+    /// Returns total moles of surface species stored in `XFTS[iss][ist]`.
+    auto surfaceTypeSpeciesMoles(Index iss, Index ist) const -> double;
+    /// Returns total moles of occupied surface sites stored in `D[iss][ist]`.
+    auto occupiedSurfaceSitesMoles(Index iss, Index ist) const -> double;
+
   private:
     struct Impl;
     std::unique_ptr<Impl> pimpl;

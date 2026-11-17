@@ -41,6 +41,34 @@ using ValuesMap = std::map<std::string, double>;
  * PhaseValuesMap is a sorted associative container that contains dictionaries for all phase species.
  */
 using PhaseValuesMap = std::map<std::string, ValuesMap>;
+/**
+ * SurfaceValuesMap maps sorption phase name -> {surface_type_or_site_index -> value}.
+ */
+using SurfaceValuesMap = std::map<std::string, std::map<Index, double>>;
+/**
+ * SurfaceIndexMap maps sorption phase name -> {site_index -> surface_type_index}.
+ */
+using SurfaceIndexMap = std::map<std::string, std::map<Index, Index>>;
+/**
+ * SurfaceCodesMap maps sorption phase name -> {surface_type_index -> code_string}.
+ */
+using SurfaceCodesMap = std::map<std::string, std::map<Index, std::string>>;
+/**
+ * PhaseSpeciesIndexMap maps sorption phase name -> {species_name -> index}.
+ */
+using PhaseSpeciesIndexMap = std::map<std::string, std::map<std::string, Index>>;
+/**
+ * PhaseSpeciesCodesMap maps sorption phase name -> {species_name -> code_string}.
+ */
+using PhaseSpeciesCodesMap = std::map<std::string, std::map<std::string, std::string>>;
+/**
+ * PhaseSpeciesSiteIndexMap maps sorption phase name -> {species_name -> {site_index -> denticity}}.
+ */
+using PhaseSpeciesSiteIndexMap = std::map<std::string, std::map<std::string, std::map<Index, Index>>>;
+/**
+ * SiteSurfaceValuesMap maps site_index -> {surface_type_index -> value}.
+ */
+using SiteSurfaceValuesMap = std::map<Index, std::map<Index, double>>;
 
 /**
    * @class ChemicalEngineMaps
@@ -1754,6 +1782,128 @@ public:
      * @endcode
      */
     auto phase_species_lower_bounds() -> PhaseValuesMap;
+
+    // -----------------------------------------------------------------------
+    // Modernized sorption phase models (Python dict / map style)
+    // -----------------------------------------------------------------------
+
+    /// Returns number of sorption phases (`FIa`).
+    auto num_sorption_phases() const -> Index;
+    /// Returns total number of sorption dependent components (`Lads`).
+    auto num_sorption_species() const -> Index;
+    /// Returns maximum number of surface types (`FIat` / `MNST`).
+    auto num_surface_types() const -> Index;
+    /// Returns names of sorption phases in `0 .. FIa-1` order.
+    auto sorption_phase_names() const -> std::vector<std::string>;
+    /// Returns effective mean-field valency of aqueous electrolyte (`Zeff`).
+    auto effective_electrolyte_valency() const -> double;
+
+    /// Returns sorbent specific surface area (m2/g) per sorption phase `{phase: SSA}`.
+    auto sorbent_specific_surface_areas() const -> ValuesMap;
+    /// Sets sorbent specific surface area (m2/g) for phase `phase` (synchronizes DATABR `aPH`).
+    auto set_sorbent_specific_surface_area(const std::string &phase, double value) -> void;
+
+    /// Returns sorbent mass (g) per sorption phase `{phase: Mass_s}`.
+    auto sorbent_masses_grams() const -> ValuesMap;
+    /// Returns carrier mole amount (mol) per asymmetric/sorption phase `{phase: Mols_s}`.
+    auto sorption_carrier_moles() const -> ValuesMap;
+
+    /// Returns surface type area fractions `{phase: {ist: fAsurt}}`.
+    auto surface_type_area_fractions() const -> SurfaceValuesMap;
+    auto set_surface_type_area_fraction(const std::string &phase, Index ist, double value) -> void;
+
+    /// Returns Tournassat parameters A1, A2, A3 `{phase: {ist: val}}`.
+    auto tournassat_A1() const -> SurfaceValuesMap;
+    auto set_tournassat_A1(const std::string &phase, Index ist, double value) -> void;
+    auto tournassat_A2() const -> SurfaceValuesMap;
+    auto set_tournassat_A2(const std::string &phase, Index ist, double value) -> void;
+    auto tournassat_A3() const -> SurfaceValuesMap;
+    auto set_tournassat_A3(const std::string &phase, Index ist, double value) -> void;
+
+    /// Returns EIL capacitances C1, C2, C3 (F/m2) and slip plane fraction `{phase: {ist: val}}`.
+    auto capacitances_C1() const -> SurfaceValuesMap;
+    auto set_capacitance_C1(const std::string &phase, Index ist, double value) -> void;
+    auto capacitances_C2() const -> SurfaceValuesMap;
+    auto set_capacitance_C2(const std::string &phase, Index ist, double value) -> void;
+    auto capacitances_C3() const -> SurfaceValuesMap;
+    auto set_capacitance_C3(const std::string &phase, Index ist, double value) -> void;
+    auto slip_plane_fractions() const -> SurfaceValuesMap;
+    auto set_slip_plane_fraction(const std::string &phase, Index ist, double value) -> void;
+
+    /// Returns permanent charge densities (1/nm2) and capacities (eq/kg) `{phase: {ist: val}}`.
+    auto permanent_charge_densities() const -> SurfaceValuesMap;
+    auto set_permanent_charge_density(const std::string &phase, Index ist, double value) -> void;
+    auto permanent_charge_capacities() const -> SurfaceValuesMap;
+    auto set_permanent_charge_capacity(const std::string &phase, Index ist, double value) -> void;
+
+    /// Returns EIL and SACT model codes `{phase: {ist: code}}`.
+    auto eil_model_codes() const -> SurfaceCodesMap;
+    auto set_eil_model_code(const std::string &phase, Index ist, const std::string &code) -> void;
+    auto sact_model_codes() const -> SurfaceCodesMap;
+    auto set_sact_model_code(const std::string &phase, Index ist, const std::string &code) -> void;
+
+    /// Returns Tier 2 site parameters `{phase: {iss: val}}`.
+    auto site_densities() const -> SurfaceValuesMap;
+    auto set_site_density(const std::string &phase, Index iss, double value) -> void;
+    auto site_capacities() const -> SurfaceValuesMap;
+    auto set_site_capacity(const std::string &phase, Index iss, double value) -> void;
+    auto site_surface_types() const -> SurfaceIndexMap;
+    auto set_site_surface_type(const std::string &phase, Index iss, Index ist) -> void;
+
+    /// Returns Tier 3 sorption species descriptors `{phase: {species: ...}}`.
+    auto sorption_species_surface_types() const -> PhaseSpeciesIndexMap;
+    auto sorption_species_site_types() const -> PhaseSpeciesIndexMap;
+    auto sorption_species_denticity_counts() const -> PhaseSpeciesIndexMap;
+    auto sorption_species_denticities() const -> PhaseSpeciesSiteIndexMap;
+    auto set_sorption_species_denticity(const std::string &species, const std::string &phase, Index iss, Index denticity) -> void;
+
+    auto sorption_species_charges_A() const -> PhaseValuesMap;
+    auto set_sorption_species_charge_A(const std::string &species, const std::string &phase, double value) -> void;
+    auto sorption_species_charges_B() const -> PhaseValuesMap;
+    auto set_sorption_species_charge_B(const std::string &species, const std::string &phase, double value) -> void;
+    auto sorption_species_charges_C() const -> PhaseValuesMap;
+    auto set_sorption_species_charge_C(const std::string &species, const std::string &phase, double value) -> void;
+    auto sorption_species_charge_balances() const -> PhaseValuesMap;
+
+    auto sorption_species_max_coverage_densities() const -> PhaseValuesMap;
+    auto set_sorption_species_max_coverage_density(const std::string &species, const std::string &phase, double value) -> void;
+    auto sorption_species_sact_param1() const -> PhaseValuesMap;
+    auto set_sorption_species_sact_param1(const std::string &species, const std::string &phase, double value) -> void;
+    auto sorption_species_sact_param2() const -> PhaseValuesMap;
+    auto set_sorption_species_sact_param2(const std::string &species, const std::string &phase, double value) -> void;
+    auto sorption_species_sact_param3() const -> PhaseValuesMap;
+    auto set_sorption_species_sact_param3(const std::string &species, const std::string &phase, double value) -> void;
+    auto sorption_species_sact_codes() const -> PhaseSpeciesCodesMap;
+    auto set_sorption_species_sact_code(const std::string &species, const std::string &phase, const std::string &code) -> void;
+
+    /// Returns Table 2 EIL output properties per sorption phase and surface type `{phase: {ist: val}}`.
+    auto diffuse_layer_capacitances() const -> SurfaceValuesMap;
+    auto eil_thicknesses_A() const -> SurfaceValuesMap;
+    auto eil_thicknesses_B() const -> SurfaceValuesMap;
+    auto eil_thicknesses_C() const -> SurfaceValuesMap;
+    auto diffuse_layer_thicknesses() const -> SurfaceValuesMap;
+    auto slip_plane_thicknesses() const -> SurfaceValuesMap;
+
+    auto surface_charges_mol_A() const -> SurfaceValuesMap;
+    auto surface_charges_mol_B() const -> SurfaceValuesMap;
+    auto surface_charges_mol_C() const -> SurfaceValuesMap;
+    auto surface_charges_mol_D() const -> SurfaceValuesMap;
+
+    auto surface_potentials_A() const -> SurfaceValuesMap;
+    auto surface_potentials_B() const -> SurfaceValuesMap;
+    auto surface_potentials_C() const -> SurfaceValuesMap;
+    auto surface_potentials_D() const -> SurfaceValuesMap;
+    auto surface_potentials_Z() const -> SurfaceValuesMap;
+
+    /// Returns Table 2 species-level activity terms `{phase: {species: val}}`.
+    auto sorption_species_ln_activity_coeffs() const -> PhaseValuesMap;
+    auto sorption_species_ln_sact() const -> PhaseValuesMap;
+    auto sorption_species_ln_exp_f() const -> PhaseValuesMap;
+    auto sorption_species_ln_coulomb() const -> PhaseValuesMap;
+
+    /// Returns `XFTS[iss][ist]` and `D[iss][ist]` totals `{iss: {ist: moles}}`.
+    auto surface_type_species_moles() const -> SiteSurfaceValuesMap;
+    auto occupied_surface_sites_moles() const -> SiteSurfaceValuesMap;
 
     friend auto operator<<(std::ostream &out, const ChemicalEngineMaps &state) -> std::ostream &;
 

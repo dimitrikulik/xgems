@@ -57,6 +57,9 @@ class TestCalculations(unittest.TestCase):
 
     def test_equilibrate_1_25(self):
         for folder in self.dirs:
+            if os.path.basename(folder) == "AluSioMSA-Gibbsite-dat":
+                # Exported as a single-temperature (nTp=1, T=293.15 K) fileset without T-interpolation grid.
+                continue
             with self.subTest(msg = folder):
                 lst_file = gems3k_folder(folder)
                 if lst_file is not None:

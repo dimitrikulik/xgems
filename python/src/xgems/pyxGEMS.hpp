@@ -2594,6 +2594,525 @@ forwards to ``equilibrate(T, P, b)``.
             print(name)
         )doc")
 
+        // Modernized EIL / SACT / multi-surface sorption model API
+        .def("numSorptionSpecies", &ChemicalEngine::numSorptionSpecies,
+             R"doc(
+        Returns the total number of surface/sorption species across all sorption phases (Na).
+        )doc")
+        .def("numSorptionPhases", &ChemicalEngine::numSorptionPhases,
+             R"doc(
+        Returns the number of sorption phases in the chemical system (FIs).
+        )doc")
+        .def("numSurfaceTypes", &ChemicalEngine::numSurfaceTypes,
+             R"doc(
+        Returns the maximum number of surface types per sorption phase (MNST).
+        )doc")
+        .def("numSurfaceSiteTypes", &ChemicalEngine::numSurfaceSiteTypes,
+             R"doc(
+        Returns the maximum number of surface site types per sorption phase (NSURFSITES).
+        )doc")
+        .def("numSorptionSpeciesInPhase",
+             py::overload_cast<Index>(&ChemicalEngine::numSorptionSpeciesInPhase, py::const_),
+             py::arg("ka"),
+             R"doc(
+        Returns the number of sorption species in sorption phase with index ka.
+        )doc")
+        .def("numSorptionSpeciesInPhase",
+             py::overload_cast<std::string>(&ChemicalEngine::numSorptionSpeciesInPhase, py::const_),
+             py::arg("phase"),
+             R"doc(
+        Returns the number of sorption species in sorption phase with name phase.
+        )doc")
+        .def("effectiveElectrolyteValency", &ChemicalEngine::effectiveElectrolyteValency,
+             R"doc(
+        Returns the effective electrolyte valency used in electrostatic diffuse layer equations (ez).
+        )doc")
+
+        .def("indexSorptionPhase",
+             py::overload_cast<Index>(&ChemicalEngine::indexSorptionPhase, py::const_),
+             py::arg("iphase"),
+             R"doc(
+        Returns the sorption phase index ka in [0, numSorptionPhases()) for global phase index iphase, or -1 if not a sorption phase.
+        )doc")
+        .def("indexSorptionPhase",
+             py::overload_cast<std::string>(&ChemicalEngine::indexSorptionPhase, py::const_),
+             py::arg("phase"),
+             R"doc(
+        Returns the sorption phase index ka in [0, numSorptionPhases()) for phase name, or -1 if not a sorption phase.
+        )doc")
+        .def("indexPhaseFromSorptionPhase", &ChemicalEngine::indexPhaseFromSorptionPhase,
+             py::arg("ka"),
+             R"doc(
+        Returns the global phase index iphase for sorption phase index ka.
+        )doc")
+        .def("indexSorptionSpecies",
+             py::overload_cast<Index, Index>(&ChemicalEngine::indexSorptionSpecies, py::const_),
+             py::arg("ispecies"), py::arg("ka") = -1,
+             R"doc(
+        Returns the sorption species index ja in [0, numSorptionSpecies()) for global species index ispecies (optionally constrained to sorption phase ka).
+        )doc")
+        .def("indexSorptionSpecies",
+             py::overload_cast<std::string, Index>(&ChemicalEngine::indexSorptionSpecies, py::const_),
+             py::arg("species"), py::arg("ka"),
+             R"doc(
+        Returns the sorption species index ja for species name within sorption phase ka.
+        )doc")
+        .def("indexSorptionSpecies",
+             py::overload_cast<std::string, std::string>(&ChemicalEngine::indexSorptionSpecies, py::const_),
+             py::arg("species"), py::arg("phase"),
+             R"doc(
+        Returns the sorption species index ja for species name within sorption phase name.
+        )doc")
+        .def("indexSpeciesFromSorptionSpecies", &ChemicalEngine::indexSpeciesFromSorptionSpecies,
+             py::arg("ja"),
+             R"doc(
+        Returns the global species index ispecies for sorption species index ja.
+        )doc")
+        .def("sorptionSpeciesSurfaceType", &ChemicalEngine::sorptionSpeciesSurfaceType,
+             py::arg("ja"),
+             R"doc(
+        Returns the surface type index ist in [0, numSurfaceTypes()) for sorption species ja.
+        )doc")
+        .def("sorptionSpeciesDenticityCount", &ChemicalEngine::sorptionSpeciesDenticityCount,
+             py::arg("ja"),
+             R"doc(
+        Returns the total denticity count (number of occupied surface sites) for sorption species ja.
+        )doc")
+        .def("sorptionSpeciesSiteType", &ChemicalEngine::sorptionSpeciesSiteType,
+             py::arg("ja"),
+             R"doc(
+        Returns the primary surface site type index iss in [0, numSurfaceSiteTypes()) for sorption species ja.
+        )doc")
+        .def("indexSurfaceTypeForSorptionSpecies", &ChemicalEngine::indexSurfaceTypeForSorptionSpecies,
+             py::arg("ja"),
+             R"doc(
+        Returns the 2D flat index (ka * numSurfaceTypes() + ist) for sorption species ja.
+        )doc")
+
+        .def("sorbentSpecificSurfaceArea",
+             py::overload_cast<Index>(&ChemicalEngine::sorbentSpecificSurfaceArea, py::const_),
+             py::arg("ka"),
+             R"doc(
+        Returns the sorbent specific surface area (m2/g) for sorption phase index ka.
+        )doc")
+        .def("sorbentSpecificSurfaceArea",
+             py::overload_cast<std::string>(&ChemicalEngine::sorbentSpecificSurfaceArea, py::const_),
+             py::arg("phase"),
+             R"doc(
+        Returns the sorbent specific surface area (m2/g) for sorption phase name.
+        )doc")
+        .def("setSorbentSpecificSurfaceArea",
+             py::overload_cast<Index, double>(&ChemicalEngine::setSorbentSpecificSurfaceArea),
+             py::arg("ka"), py::arg("value"),
+             R"doc(
+        Sets the sorbent specific surface area (m2/g) for sorption phase index ka.
+        )doc")
+        .def("setSorbentSpecificSurfaceArea",
+             py::overload_cast<std::string, double>(&ChemicalEngine::setSorbentSpecificSurfaceArea),
+             py::arg("phase"), py::arg("value"),
+             R"doc(
+        Sets the sorbent specific surface area (m2/g) for sorption phase name.
+        )doc")
+
+        .def("surfaceSpeciesChargeA", &ChemicalEngine::surfaceSpeciesChargeA,
+             py::arg("ja"),
+             R"doc(
+        Returns the surface species charge on plane 0 / A (ez0) for sorption species ja.
+        )doc")
+        .def("setSurfaceSpeciesChargeA", &ChemicalEngine::setSurfaceSpeciesChargeA,
+             py::arg("ja"), py::arg("value"),
+             R"doc(
+        Sets the surface species charge on plane 0 / A (ez0) for sorption species ja.
+        )doc")
+        .def("surfaceSpeciesChargeB", &ChemicalEngine::surfaceSpeciesChargeB,
+             py::arg("ja"),
+             R"doc(
+        Returns the surface species charge on plane 1 / B (ez1) for sorption species ja.
+        )doc")
+        .def("setSurfaceSpeciesChargeB", &ChemicalEngine::setSurfaceSpeciesChargeB,
+             py::arg("ja"), py::arg("value"),
+             R"doc(
+        Sets the surface species charge on plane 1 / B (ez1) for sorption species ja.
+        )doc")
+        .def("surfaceSpeciesChargeC", &ChemicalEngine::surfaceSpeciesChargeC,
+             py::arg("ja"),
+             R"doc(
+        Returns the surface species charge on plane 2 / C (ez2) for sorption species ja.
+        )doc")
+        .def("setSurfaceSpeciesChargeC", &ChemicalEngine::setSurfaceSpeciesChargeC,
+             py::arg("ja"), py::arg("value"),
+             R"doc(
+        Sets the surface species charge on plane 2 / C (ez2) for sorption species ja.
+        )doc")
+        .def("surfaceSpeciesChargeBalance", &ChemicalEngine::surfaceSpeciesChargeBalance,
+             py::arg("ja"),
+             R"doc(
+        Returns the total surface species charge balance check (ez0 + ez1 + ez2) for sorption species ja.
+        )doc")
+
+        .def("siteDensity", &ChemicalEngine::siteDensity,
+             py::arg("ka"), py::arg("iss"),
+             R"doc(
+        Returns the surface site density (sites/nm2 or mmol/g depending on mode) for sorption phase ka and site iss.
+        )doc")
+        .def("setSiteDensity", &ChemicalEngine::setSiteDensity,
+             py::arg("ka"), py::arg("iss"), py::arg("value"),
+             R"doc(
+        Sets the surface site density for sorption phase ka and site iss.
+        )doc")
+        .def("siteCapacity", &ChemicalEngine::siteCapacity,
+             py::arg("ka"), py::arg("iss"),
+             R"doc(
+        Returns the surface site capacity (mol/kg or eq/kg) for sorption phase ka and site iss.
+        )doc")
+        .def("setSiteCapacity", &ChemicalEngine::setSiteCapacity,
+             py::arg("ka"), py::arg("iss"), py::arg("value"),
+             R"doc(
+        Sets the surface site capacity for sorption phase ka and site iss.
+        )doc")
+        .def("siteSurfaceType", &ChemicalEngine::siteSurfaceType,
+             py::arg("ka"), py::arg("iss"),
+             R"doc(
+        Returns the surface type index ist assigned to surface site iss of sorption phase ka.
+        )doc")
+        .def("setSiteSurfaceType", &ChemicalEngine::setSiteSurfaceType,
+             py::arg("ka"), py::arg("iss"), py::arg("ist"),
+             R"doc(
+        Sets the surface type index ist assigned to surface site iss of sorption phase ka.
+        )doc")
+
+        .def("surfaceTypeAreaFraction", &ChemicalEngine::surfaceTypeAreaFraction,
+             py::arg("ka"), py::arg("ist"),
+             R"doc(
+        Returns the area fraction of surface type ist on sorption phase ka.
+        )doc")
+        .def("setSurfaceTypeAreaFraction", &ChemicalEngine::setSurfaceTypeAreaFraction,
+             py::arg("ka"), py::arg("ist"), py::arg("value"),
+             R"doc(
+        Sets the area fraction of surface type ist on sorption phase ka.
+        )doc")
+        .def("tournassatA1", &ChemicalEngine::tournassatA1,
+             py::arg("ka"), py::arg("ist"),
+             R"doc(
+        Returns the Tournassat parameter A1 (nm) for sorption phase ka and surface type ist.
+        )doc")
+        .def("setTournassatA1", &ChemicalEngine::setTournassatA1,
+             py::arg("ka"), py::arg("ist"), py::arg("value"),
+             R"doc(
+        Sets the Tournassat parameter A1 (nm) for sorption phase ka and surface type ist.
+        )doc")
+        .def("tournassatA2", &ChemicalEngine::tournassatA2,
+             py::arg("ka"), py::arg("ist"),
+             R"doc(
+        Returns the Tournassat parameter A2 (nm) for sorption phase ka and surface type ist.
+        )doc")
+        .def("setTournassatA2", &ChemicalEngine::setTournassatA2,
+             py::arg("ka"), py::arg("ist"), py::arg("value"),
+             R"doc(
+        Sets the Tournassat parameter A2 (nm) for sorption phase ka and surface type ist.
+        )doc")
+        .def("tournassatA3", &ChemicalEngine::tournassatA3,
+             py::arg("ka"), py::arg("ist"),
+             R"doc(
+        Returns the Tournassat parameter A3 (nm) for sorption phase ka and surface type ist.
+        )doc")
+        .def("setTournassatA3", &ChemicalEngine::setTournassatA3,
+             py::arg("ka"), py::arg("ist"), py::arg("value"),
+             R"doc(
+        Sets the Tournassat parameter A3 (nm) for sorption phase ka and surface type ist.
+        )doc")
+        .def("capacitanceC1", &ChemicalEngine::capacitanceC1,
+             py::arg("ka"), py::arg("ist"),
+             R"doc(
+        Returns the inner Helmholtz capacitance C1 (F/m2) for sorption phase ka and surface type ist.
+        )doc")
+        .def("setCapacitanceC1", &ChemicalEngine::setCapacitanceC1,
+             py::arg("ka"), py::arg("ist"), py::arg("value"),
+             R"doc(
+        Sets the inner Helmholtz capacitance C1 (F/m2) for sorption phase ka and surface type ist.
+        )doc")
+        .def("capacitanceC2", &ChemicalEngine::capacitanceC2,
+             py::arg("ka"), py::arg("ist"),
+             R"doc(
+        Returns the outer Helmholtz capacitance C2 (F/m2) for sorption phase ka and surface type ist.
+        )doc")
+        .def("setCapacitanceC2", &ChemicalEngine::setCapacitanceC2,
+             py::arg("ka"), py::arg("ist"), py::arg("value"),
+             R"doc(
+        Sets the outer Helmholtz capacitance C2 (F/m2) for sorption phase ka and surface type ist.
+        )doc")
+        .def("capacitanceC3", &ChemicalEngine::capacitanceC3,
+             py::arg("ka"), py::arg("ist"),
+             R"doc(
+        Returns the third layer capacitance C3 (F/m2) for sorption phase ka and surface type ist.
+        )doc")
+        .def("setCapacitanceC3", &ChemicalEngine::setCapacitanceC3,
+             py::arg("ka"), py::arg("ist"), py::arg("value"),
+             R"doc(
+        Sets the third layer capacitance C3 (F/m2) for sorption phase ka and surface type ist.
+        )doc")
+        .def("slipPlaneFraction", &ChemicalEngine::slipPlaneFraction,
+             py::arg("ka"), py::arg("ist"),
+             R"doc(
+        Returns the slip-plane / zeta-potential position fraction fzpSpd for sorption phase ka and surface type ist.
+        )doc")
+        .def("setSlipPlaneFraction", &ChemicalEngine::setSlipPlaneFraction,
+             py::arg("ka"), py::arg("ist"), py::arg("value"),
+             R"doc(
+        Sets the slip-plane / zeta-potential position fraction fzpSpd for sorption phase ka and surface type ist.
+        )doc")
+        .def("permanentChargeDensity", &ChemicalEngine::permanentChargeDensity,
+             py::arg("ka"), py::arg("ist"),
+             R"doc(
+        Returns the permanent structural charge density sigma0 (C/m2) for sorption phase ka and surface type ist.
+        )doc")
+        .def("setPermanentChargeDensity", &ChemicalEngine::setPermanentChargeDensity,
+             py::arg("ka"), py::arg("ist"), py::arg("value"),
+             R"doc(
+        Sets the permanent structural charge density sigma0 (C/m2) for sorption phase ka and surface type ist.
+        )doc")
+        .def("permanentChargeCapacity", &ChemicalEngine::permanentChargeCapacity,
+             py::arg("ka"), py::arg("ist"),
+             R"doc(
+        Returns the permanent charge / cation exchange capacity (eq/kg) for sorption phase ka and surface type ist.
+        )doc")
+        .def("setPermanentChargeCapacity", &ChemicalEngine::setPermanentChargeCapacity,
+             py::arg("ka"), py::arg("ist"), py::arg("value"),
+             R"doc(
+        Sets the permanent charge / cation exchange capacity (eq/kg) for sorption phase ka and surface type ist.
+        )doc")
+
+        .def("maxCoverageDensity", &ChemicalEngine::maxCoverageDensity,
+             py::arg("ja"),
+             R"doc(
+        Returns the maximum surface coverage / site density parameter for sorption species ja.
+        )doc")
+        .def("setMaxCoverageDensity", &ChemicalEngine::setMaxCoverageDensity,
+             py::arg("ja"), py::arg("value"),
+             R"doc(
+        Sets the maximum surface coverage / site density parameter for sorption species ja.
+        )doc")
+        .def("sactIsothermParam1", &ChemicalEngine::sactIsothermParam1,
+             py::arg("ja"),
+             R"doc(
+        Returns the first SACT / Frumkin isotherm parameter (MaSdj[0]) for sorption species ja.
+        )doc")
+        .def("setSactIsothermParam1", &ChemicalEngine::setSactIsothermParam1,
+             py::arg("ja"), py::arg("value"),
+             R"doc(
+        Sets the first SACT / Frumkin isotherm parameter (MaSdj[0]) for sorption species ja.
+        )doc")
+        .def("sactIsothermParam2", &ChemicalEngine::sactIsothermParam2,
+             py::arg("ja"),
+             R"doc(
+        Returns the second SACT / Frumkin isotherm parameter (MaSdj[1]) for sorption species ja.
+        )doc")
+        .def("setSactIsothermParam2", &ChemicalEngine::setSactIsothermParam2,
+             py::arg("ja"), py::arg("value"),
+             R"doc(
+        Sets the second SACT / Frumkin isotherm parameter (MaSdj[1]) for sorption species ja.
+        )doc")
+        .def("sactIsothermParam3", &ChemicalEngine::sactIsothermParam3,
+             py::arg("ja"),
+             R"doc(
+        Returns the third SACT / Frumkin isotherm parameter (MaSdj[2]) for sorption species ja.
+        )doc")
+        .def("setSactIsothermParam3", &ChemicalEngine::setSactIsothermParam3,
+             py::arg("ja"), py::arg("value"),
+             R"doc(
+        Sets the third SACT / Frumkin isotherm parameter (MaSdj[2]) for sorption species ja.
+        )doc")
+        .def("surfaceSpeciesDenticity", &ChemicalEngine::surfaceSpeciesDenticity,
+             py::arg("ja"), py::arg("iss"),
+             R"doc(
+        Returns the denticity of sorption species ja on surface site type iss.
+        )doc")
+        .def("setSurfaceSpeciesDenticity", &ChemicalEngine::setSurfaceSpeciesDenticity,
+             py::arg("ja"), py::arg("iss"), py::arg("denticity"),
+             R"doc(
+        Sets the denticity of sorption species ja on surface site type iss.
+        )doc")
+
+        .def("eilModelCode", &ChemicalEngine::eilModelCode,
+             py::arg("ka"), py::arg("ist"),
+             R"doc(
+        Returns the EIL electrostatic model code character (e.g. 'N', 'C', 'D', 'B', '3', 'T') for sorption phase ka and surface type ist.
+        )doc")
+        .def("setEilModelCode", &ChemicalEngine::setEilModelCode,
+             py::arg("ka"), py::arg("ist"), py::arg("code"),
+             R"doc(
+        Sets the EIL electrostatic model code character for sorption phase ka and surface type ist.
+        )doc")
+        .def("sactModelCode", &ChemicalEngine::sactModelCode,
+             py::arg("ka"), py::arg("ist"),
+             R"doc(
+        Returns the SACT / standard state model code character for sorption phase ka and surface type ist.
+        )doc")
+        .def("setSactModelCode", &ChemicalEngine::setSactModelCode,
+             py::arg("ka"), py::arg("ist"), py::arg("code"),
+             R"doc(
+        Sets the SACT / standard state model code character for sorption phase ka and surface type ist.
+        )doc")
+        .def("surfaceSpeciesSactCode", &ChemicalEngine::surfaceSpeciesSactCode,
+             py::arg("ja"),
+             R"doc(
+        Returns the SACT isotherm model code character for sorption species ja.
+        )doc")
+        .def("setSurfaceSpeciesSactCode", &ChemicalEngine::setSurfaceSpeciesSactCode,
+             py::arg("ja"), py::arg("code"),
+             R"doc(
+        Sets the SACT isotherm model code character for sorption species ja.
+        )doc")
+
+        .def("diffuseLayerCapacitance", &ChemicalEngine::diffuseLayerCapacitance,
+             py::arg("ka"), py::arg("ist"),
+             R"doc(
+        Returns the calculated diffuse layer capacitance C_D (F/m2) for sorption phase ka and surface type ist.
+        )doc")
+        .def("eilThicknessA", &ChemicalEngine::eilThicknessA,
+             py::arg("ka"), py::arg("ist"),
+             R"doc(
+        Returns the EIL inner layer thickness d0 / A (nm) for sorption phase ka and surface type ist.
+        )doc")
+        .def("eilThicknessB", &ChemicalEngine::eilThicknessB,
+             py::arg("ka"), py::arg("ist"),
+             R"doc(
+        Returns the EIL second layer thickness d1 / B (nm) for sorption phase ka and surface type ist.
+        )doc")
+        .def("eilThicknessC", &ChemicalEngine::eilThicknessC,
+             py::arg("ka"), py::arg("ist"),
+             R"doc(
+        Returns the EIL third layer thickness d2 / C (nm) for sorption phase ka and surface type ist.
+        )doc")
+        .def("diffuseLayerThickness", &ChemicalEngine::diffuseLayerThickness,
+             py::arg("ka"), py::arg("ist"),
+             R"doc(
+        Returns the diffuse layer Debye / effective thickness (nm) for sorption phase ka and surface type ist.
+        )doc")
+        .def("slipPlaneThickness", &ChemicalEngine::slipPlaneThickness,
+             py::arg("ka"), py::arg("ist"),
+             R"doc(
+        Returns the slip-plane / zeta distance (nm) for sorption phase ka and surface type ist.
+        )doc")
+
+        .def("sorptionSpeciesLnActivityCoeff", &ChemicalEngine::sorptionSpeciesLnActivityCoeff,
+             py::arg("ja"),
+             R"doc(
+        Returns the total natural-log activity coefficient ln(gamma) for sorption species ja.
+        )doc")
+        .def("sorptionSpeciesLnSact", &ChemicalEngine::sorptionSpeciesLnSact,
+             py::arg("ja"),
+             R"doc(
+        Returns the ln(SACT) activity term for sorption species ja.
+        )doc")
+        .def("sorptionSpeciesLnExpF", &ChemicalEngine::sorptionSpeciesLnExpF,
+             py::arg("ja"),
+             R"doc(
+        Returns the ln(expF) / Frumkin surface excess activity term for sorption species ja.
+        )doc")
+        .def("sorptionSpeciesLnCoulomb", &ChemicalEngine::sorptionSpeciesLnCoulomb,
+             py::arg("ja"),
+             R"doc(
+        Returns the electrostatic Coulombic term ln(gamma_Coul) for sorption species ja.
+        )doc")
+        .def("speciesLnSact", &ChemicalEngine::speciesLnSact,
+             py::arg("ispecies"),
+             R"doc(
+        Returns the ln(SACT) activity term indexed by global species index ispecies.
+        )doc")
+        .def("speciesLnExpF", &ChemicalEngine::speciesLnExpF,
+             py::arg("ispecies"),
+             R"doc(
+        Returns the ln(expF) activity term indexed by global species index ispecies.
+        )doc")
+        .def("speciesLnCoulomb", &ChemicalEngine::speciesLnCoulomb,
+             py::arg("ispecies"),
+             R"doc(
+        Returns the electrostatic Coulombic term ln(gamma_Coul) indexed by global species index ispecies.
+        )doc")
+
+        .def("sorbentMassGrams",
+             py::overload_cast<Index>(&ChemicalEngine::sorbentMassGrams, py::const_),
+             py::arg("iphase"),
+             R"doc(
+        Returns the sorbent mass in grams (AalpM) for global phase index iphase.
+        )doc")
+        .def("sorbentMassGrams",
+             py::overload_cast<std::string>(&ChemicalEngine::sorbentMassGrams, py::const_),
+             py::arg("phase"),
+             R"doc(
+        Returns the sorbent mass in grams (AalpM) for phase name.
+        )doc")
+        .def("phaseCarrierMoles",
+             py::overload_cast<Index>(&ChemicalEngine::phaseCarrierMoles, py::const_),
+             py::arg("iphase"),
+             R"doc(
+        Returns the carrier / sorbent mole amount (Xw) for global phase index iphase.
+        )doc")
+        .def("phaseCarrierMoles",
+             py::overload_cast<std::string>(&ChemicalEngine::phaseCarrierMoles, py::const_),
+             py::arg("phase"),
+             R"doc(
+        Returns the carrier / sorbent mole amount (Xw) for phase name.
+        )doc")
+
+        .def("surfaceChargeMolA", &ChemicalEngine::surfaceChargeMolA,
+             py::arg("ka"), py::arg("ist"),
+             R"doc(
+        Returns the total surface charge (mol eq) on plane 0 / A for sorption phase ka and surface type ist.
+        )doc")
+        .def("surfaceChargeMolB", &ChemicalEngine::surfaceChargeMolB,
+             py::arg("ka"), py::arg("ist"),
+             R"doc(
+        Returns the total surface charge (mol eq) on plane 1 / B for sorption phase ka and surface type ist.
+        )doc")
+        .def("surfaceChargeMolC", &ChemicalEngine::surfaceChargeMolC,
+             py::arg("ka"), py::arg("ist"),
+             R"doc(
+        Returns the total surface charge (mol eq) on plane 2 / C for sorption phase ka and surface type ist.
+        )doc")
+        .def("surfaceChargeMolD", &ChemicalEngine::surfaceChargeMolD,
+             py::arg("ka"), py::arg("ist"),
+             R"doc(
+        Returns the diffuse layer charge (mol eq) on plane D for sorption phase ka and surface type ist.
+        )doc")
+
+        .def("surfacePotentialA", &ChemicalEngine::surfacePotentialA,
+             py::arg("ka"), py::arg("ist"),
+             R"doc(
+        Returns the electrostatic potential on plane 0 / A (V) for sorption phase ka and surface type ist.
+        )doc")
+        .def("surfacePotentialB", &ChemicalEngine::surfacePotentialB,
+             py::arg("ka"), py::arg("ist"),
+             R"doc(
+        Returns the electrostatic potential on plane 1 / B (V) for sorption phase ka and surface type ist.
+        )doc")
+        .def("surfacePotentialC", &ChemicalEngine::surfacePotentialC,
+             py::arg("ka"), py::arg("ist"),
+             R"doc(
+        Returns the electrostatic potential on plane 2 / C (V) for sorption phase ka and surface type ist.
+        )doc")
+        .def("surfacePotentialD", &ChemicalEngine::surfacePotentialD,
+             py::arg("ka"), py::arg("ist"),
+             R"doc(
+        Returns the diffuse layer onset potential Psi_d (V) for sorption phase ka and surface type ist.
+        )doc")
+        .def("surfacePotentialZ", &ChemicalEngine::surfacePotentialZ,
+             py::arg("ka"), py::arg("ist"),
+             R"doc(
+        Returns the electrokinetic zeta potential Psi_z (V) for sorption phase ka and surface type ist.
+        )doc")
+
+        .def("surfaceTypeSpeciesMoles", &ChemicalEngine::surfaceTypeSpeciesMoles,
+             py::arg("iss"), py::arg("ist"),
+             R"doc(
+        Returns the surface site species mole amount Xfts[iss][ist] for site type iss and surface type ist.
+        )doc")
+        .def("occupiedSurfaceSitesMoles", &ChemicalEngine::occupiedSurfaceSitesMoles,
+             py::arg("iss"), py::arg("ist"),
+             R"doc(
+        Returns the occupied surface sites mole amount Dfts[iss][ist] for site type iss and surface type ist.
+        )doc")
 
         .def("__repr__", [](const ChemicalEngine &self)
              {

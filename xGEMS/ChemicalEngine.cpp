@@ -2036,4 +2036,153 @@ namespace xGEMS
         return dH0;
     }
 
+    // -----------------------------------------------------------------------
+    // Modernized sorption phase models (EIL / SACT / multi-surface SCMs)
+    // -----------------------------------------------------------------------
+
+    auto ChemicalEngine::numSorptionSpecies() const -> Index { return pimpl->node->Get_Lads(); }
+    auto ChemicalEngine::numSorptionPhases() const -> Index { return pimpl->node->Get_FIa(); }
+    auto ChemicalEngine::numSurfaceTypes() const -> Index { return pimpl->node->Get_FIat(); }
+    auto ChemicalEngine::numSurfaceSiteTypes() const -> Index { return NSURFSITES; }
+
+    auto ChemicalEngine::numSorptionSpeciesInPhase(Index ka) const -> Index
+    {
+        return pimpl->node->Get_Lads_ka(ka);
+    }
+
+    auto ChemicalEngine::numSorptionSpeciesInPhase(std::string phase) const -> Index
+    {
+        auto ka = indexSorptionPhase(std::move(phase));
+        return (ka >= 0) ? pimpl->node->Get_Lads_ka(ka) : 0;
+    }
+
+    auto ChemicalEngine::effectiveElectrolyteValency() const -> double { return pimpl->node->Get_Zeff(); }
+
+    auto ChemicalEngine::indexSorptionPhase(Index iphase) const -> Index { return pimpl->node->k2ka(iphase); }
+    auto ChemicalEngine::indexSorptionPhase(std::string phase) const -> Index { return pimpl->node->k2ka(phase); }
+    auto ChemicalEngine::indexPhaseFromSorptionPhase(Index ka) const -> Index { return pimpl->node->ka2k(ka); }
+    auto ChemicalEngine::indexSorptionSpecies(Index ispecies, Index ka) const -> Index { return pimpl->node->j_ka2ja(ispecies, ka); }
+    auto ChemicalEngine::indexSorptionSpecies(std::string species, Index ka) const -> Index { return pimpl->node->j_ka2ja(species, ka); }
+
+    auto ChemicalEngine::indexSorptionSpecies(std::string species, std::string phase) const -> Index
+    {
+        auto ka = indexSorptionPhase(std::move(phase));
+        return (ka >= 0) ? pimpl->node->j_ka2ja(species, ka) : -1;
+    }
+
+    auto ChemicalEngine::indexSpeciesFromSorptionSpecies(Index ja) const -> Index { return pimpl->node->ja2j(ja); }
+    auto ChemicalEngine::sorptionSpeciesSurfaceType(Index ja) const -> Index { return pimpl->node->Get_ist(ja); }
+    auto ChemicalEngine::sorptionSpeciesDenticityCount(Index ja) const -> Index { return pimpl->node->Get_nst(ja); }
+    auto ChemicalEngine::sorptionSpeciesSiteType(Index ja) const -> Index { return pimpl->node->Get_iss(ja); }
+    auto ChemicalEngine::indexSurfaceTypeForSorptionSpecies(Index ja) const -> Index { return pimpl->node->ja2ist(ja); }
+
+    auto ChemicalEngine::sorbentSpecificSurfaceArea(Index ka) const -> double { return pimpl->node->Get_SSA_ka(ka); }
+    auto ChemicalEngine::sorbentSpecificSurfaceArea(std::string phase) const -> double
+    {
+        auto iphase = indexPhase(std::move(phase));
+        return (iphase >= 0 && iphase < numPhases()) ? pimpl->node->Get_SSA(iphase) : 0.0;
+    }
+    auto ChemicalEngine::setSorbentSpecificSurfaceArea(Index ka, double value) -> void { pimpl->node->Set_SSA_ka(value, ka); }
+    auto ChemicalEngine::setSorbentSpecificSurfaceArea(std::string phase, double value) -> void
+    {
+        auto iphase = indexPhase(std::move(phase));
+        if (iphase >= 0 && iphase < numPhases())
+            pimpl->node->Set_SSA(value, iphase);
+    }
+
+    auto ChemicalEngine::surfaceSpeciesChargeA(Index ja) const -> double { return pimpl->node->Get_zjA(ja); }
+    auto ChemicalEngine::setSurfaceSpeciesChargeA(Index ja, double value) -> void { pimpl->node->Set_zjA(value, ja); }
+    auto ChemicalEngine::surfaceSpeciesChargeB(Index ja) const -> double { return pimpl->node->Get_zjB(ja); }
+    auto ChemicalEngine::setSurfaceSpeciesChargeB(Index ja, double value) -> void { pimpl->node->Set_zjB(value, ja); }
+    auto ChemicalEngine::surfaceSpeciesChargeC(Index ja) const -> double { return pimpl->node->Get_zjC(ja); }
+    auto ChemicalEngine::setSurfaceSpeciesChargeC(Index ja, double value) -> void { pimpl->node->Set_zjC(value, ja); }
+    auto ChemicalEngine::surfaceSpeciesChargeBalance(Index ja) const -> double { return pimpl->node->Get_bzj(ja); }
+
+    auto ChemicalEngine::siteDensity(Index ka, Index iss) const -> double { return pimpl->node->Get_GamCs(ka, iss); }
+    auto ChemicalEngine::setSiteDensity(Index ka, Index iss, double value) -> void { pimpl->node->Set_GamCs(value, ka, iss); }
+    auto ChemicalEngine::siteCapacity(Index ka, Index iss) const -> double { return pimpl->node->Get_CapCs(ka, iss); }
+    auto ChemicalEngine::setSiteCapacity(Index ka, Index iss, double value) -> void { pimpl->node->Set_CapCs(value, ka, iss); }
+    auto ChemicalEngine::siteSurfaceType(Index ka, Index iss) const -> Index { return pimpl->node->Get_iss2ist(ka, iss); }
+    auto ChemicalEngine::setSiteSurfaceType(Index ka, Index iss, Index ist) -> void { pimpl->node->Set_iss2ist(ist, ka, iss); }
+
+    auto ChemicalEngine::surfaceTypeAreaFraction(Index ka, Index ist) const -> double { return pimpl->node->Get_fAsurt(ka, ist); }
+    auto ChemicalEngine::setSurfaceTypeAreaFraction(Index ka, Index ist, double value) -> void { pimpl->node->Set_fAsurt(value, ka, ist); }
+    auto ChemicalEngine::tournassatA1(Index ka, Index ist) const -> double { return pimpl->node->Get_A1Tour(ka, ist); }
+    auto ChemicalEngine::setTournassatA1(Index ka, Index ist, double value) -> void { pimpl->node->Set_A1Tour(value, ka, ist); }
+    auto ChemicalEngine::tournassatA2(Index ka, Index ist) const -> double { return pimpl->node->Get_A2Tour(ka, ist); }
+    auto ChemicalEngine::setTournassatA2(Index ka, Index ist, double value) -> void { pimpl->node->Set_A2Tour(value, ka, ist); }
+    auto ChemicalEngine::tournassatA3(Index ka, Index ist) const -> double { return pimpl->node->Get_A3Tour(ka, ist); }
+    auto ChemicalEngine::setTournassatA3(Index ka, Index ist, double value) -> void { pimpl->node->Set_A3Tour(value, ka, ist); }
+    auto ChemicalEngine::capacitanceC1(Index ka, Index ist) const -> double { return pimpl->node->Get_C1(ka, ist); }
+    auto ChemicalEngine::setCapacitanceC1(Index ka, Index ist, double value) -> void { pimpl->node->Set_C1(value, ka, ist); }
+    auto ChemicalEngine::capacitanceC2(Index ka, Index ist) const -> double { return pimpl->node->Get_C2(ka, ist); }
+    auto ChemicalEngine::setCapacitanceC2(Index ka, Index ist, double value) -> void { pimpl->node->Set_C2(value, ka, ist); }
+    auto ChemicalEngine::capacitanceC3(Index ka, Index ist) const -> double { return pimpl->node->Get_C3(ka, ist); }
+    auto ChemicalEngine::setCapacitanceC3(Index ka, Index ist, double value) -> void { pimpl->node->Set_C3(value, ka, ist); }
+    auto ChemicalEngine::slipPlaneFraction(Index ka, Index ist) const -> double { return pimpl->node->Get_fzpSpd(ka, ist); }
+    auto ChemicalEngine::setSlipPlaneFraction(Index ka, Index ist, double value) -> void { pimpl->node->Set_fzpSpd(value, ka, ist); }
+    auto ChemicalEngine::permanentChargeDensity(Index ka, Index ist) const -> double { return pimpl->node->Get_pEtaD(ka, ist); }
+    auto ChemicalEngine::setPermanentChargeDensity(Index ka, Index ist, double value) -> void { pimpl->node->Set_pEtaD(value, ka, ist); }
+    auto ChemicalEngine::permanentChargeCapacity(Index ka, Index ist) const -> double { return pimpl->node->Get_pEtaQ(ka, ist); }
+    auto ChemicalEngine::setPermanentChargeCapacity(Index ka, Index ist, double value) -> void { pimpl->node->Set_pEtaQ(value, ka, ist); }
+
+    auto ChemicalEngine::maxCoverageDensity(Index ja) const -> double { return pimpl->node->Get_GamC(ja); }
+    auto ChemicalEngine::setMaxCoverageDensity(Index ja, double value) -> void { pimpl->node->Set_GamC(value, ja); }
+    auto ChemicalEngine::sactIsothermParam1(Index ja) const -> double { return pimpl->node->Get_isoP1(ja); }
+    auto ChemicalEngine::setSactIsothermParam1(Index ja, double value) -> void { pimpl->node->Set_isoP1(value, ja); }
+    auto ChemicalEngine::sactIsothermParam2(Index ja) const -> double { return pimpl->node->Get_isoP2(ja); }
+    auto ChemicalEngine::setSactIsothermParam2(Index ja, double value) -> void { pimpl->node->Set_isoP2(value, ja); }
+    auto ChemicalEngine::sactIsothermParam3(Index ja) const -> double { return pimpl->node->Get_isoP3(ja); }
+    auto ChemicalEngine::setSactIsothermParam3(Index ja, double value) -> void { pimpl->node->Set_isoP3(value, ja); }
+    auto ChemicalEngine::surfaceSpeciesDenticity(Index ja, Index iss) const -> Index { return pimpl->node->Get_dent(ja, iss); }
+    auto ChemicalEngine::setSurfaceSpeciesDenticity(Index ja, Index iss, Index denticity) -> void { pimpl->node->Set_dent(static_cast<long int>(denticity), ja, iss); }
+    auto ChemicalEngine::eilModelCode(Index ka, Index ist) const -> char { return pimpl->node->Get_EIL_code(ka, ist); }
+    auto ChemicalEngine::setEilModelCode(Index ka, Index ist, char code) -> void { pimpl->node->Set_EIL_code(code, ka, ist); }
+    auto ChemicalEngine::sactModelCode(Index ka, Index ist) const -> char { return pimpl->node->Get_SACT_code(ka, ist); }
+    auto ChemicalEngine::setSactModelCode(Index ka, Index ist, char code) -> void { pimpl->node->Set_SACT_code(code, ka, ist); }
+    auto ChemicalEngine::surfaceSpeciesSactCode(Index ja) const -> char { return pimpl->node->Get_SATT(ja); }
+    auto ChemicalEngine::setSurfaceSpeciesSactCode(Index ja, char code) -> void { pimpl->node->Set_SATT(code, ja); }
+
+    auto ChemicalEngine::diffuseLayerCapacitance(Index ka, Index ist) const -> double { return pimpl->node->Get_C_dl(ka, ist); }
+    auto ChemicalEngine::eilThicknessA(Index ka, Index ist) const -> double { return pimpl->node->Get_h_A(ka, ist); }
+    auto ChemicalEngine::eilThicknessB(Index ka, Index ist) const -> double { return pimpl->node->Get_h_B(ka, ist); }
+    auto ChemicalEngine::eilThicknessC(Index ka, Index ist) const -> double { return pimpl->node->Get_h_C(ka, ist); }
+    auto ChemicalEngine::diffuseLayerThickness(Index ka, Index ist) const -> double { return pimpl->node->Get_h_dl(ka, ist); }
+    auto ChemicalEngine::slipPlaneThickness(Index ka, Index ist) const -> double { return pimpl->node->Get_h_spz(ka, ist); }
+
+    auto ChemicalEngine::sorptionSpeciesLnActivityCoeff(Index ja) const -> double { return pimpl->node->Get_lnGam_ja(ja); }
+    auto ChemicalEngine::sorptionSpeciesLnSact(Index ja) const -> double { return pimpl->node->Get_lnSACT_ja(ja); }
+    auto ChemicalEngine::sorptionSpeciesLnExpF(Index ja) const -> double { return pimpl->node->Get_lnExpF_ja(ja); }
+    auto ChemicalEngine::sorptionSpeciesLnCoulomb(Index ja) const -> double { return pimpl->node->Get_lnCoul_ja(ja); }
+    auto ChemicalEngine::speciesLnSact(Index ispecies) const -> double { return pimpl->node->Get_lnSACT(ispecies); }
+    auto ChemicalEngine::speciesLnExpF(Index ispecies) const -> double { return pimpl->node->Get_lnExpF(ispecies); }
+    auto ChemicalEngine::speciesLnCoulomb(Index ispecies) const -> double { return pimpl->node->Get_lnCoul(ispecies); }
+
+    auto ChemicalEngine::sorbentMassGrams(Index iphase) const -> double { return pimpl->node->Get_Mass_s(iphase); }
+    auto ChemicalEngine::sorbentMassGrams(std::string phase) const -> double
+    {
+        auto iphase = indexPhase(std::move(phase));
+        return (iphase >= 0 && iphase < numPhases()) ? pimpl->node->Get_Mass_s(iphase) : 0.0;
+    }
+    auto ChemicalEngine::phaseCarrierMoles(Index iphase) const -> double { return pimpl->node->Get_Mols_s(iphase); }
+    auto ChemicalEngine::phaseCarrierMoles(std::string phase) const -> double
+    {
+        auto iphase = indexPhase(std::move(phase));
+        return (iphase >= 0 && iphase < numPhases()) ? pimpl->node->Get_Mols_s(iphase) : 0.0;
+    }
+
+    auto ChemicalEngine::surfaceChargeMolA(Index ka, Index ist) const -> double { return pimpl->node->Get_eta_A(ka, ist); }
+    auto ChemicalEngine::surfaceChargeMolB(Index ka, Index ist) const -> double { return pimpl->node->Get_eta_B(ka, ist); }
+    auto ChemicalEngine::surfaceChargeMolC(Index ka, Index ist) const -> double { return pimpl->node->Get_eta_C(ka, ist); }
+    auto ChemicalEngine::surfaceChargeMolD(Index ka, Index ist) const -> double { return pimpl->node->Get_eta_D(ka, ist); }
+
+    auto ChemicalEngine::surfacePotentialA(Index ka, Index ist) const -> double { return pimpl->node->Get_psi_A(ka, ist); }
+    auto ChemicalEngine::surfacePotentialB(Index ka, Index ist) const -> double { return pimpl->node->Get_psi_B(ka, ist); }
+    auto ChemicalEngine::surfacePotentialC(Index ka, Index ist) const -> double { return pimpl->node->Get_psi_C(ka, ist); }
+    auto ChemicalEngine::surfacePotentialD(Index ka, Index ist) const -> double { return pimpl->node->Get_psi_D(ka, ist); }
+    auto ChemicalEngine::surfacePotentialZ(Index ka, Index ist) const -> double { return pimpl->node->Get_psi_Z(ka, ist); }
+
+    auto ChemicalEngine::surfaceTypeSpeciesMoles(Index iss, Index ist) const -> double { return pimpl->node->Get_Xfts(iss, ist); }
+    auto ChemicalEngine::occupiedSurfaceSitesMoles(Index iss, Index ist) const -> double { return pimpl->node->Get_Dfts(iss, ist); }
+
 } // namespace xGEMS
