@@ -1839,20 +1839,20 @@ Activate multiple suppressed species given in the list.
                  "Set the surface type area fraction for phase and surface type index ist.")
 
             .def("tournassat_A1", &ChemicalEngineMaps::tournassat_A1,
-                 "Return {phase: {ist: A1_nm}} for active surface types.")
+                 "Return {phase: {ist: a1}} (dimensionless 2D-PB prefactor, default 1.4) for active surface types.")
             .def("set_tournassat_A1", &ChemicalEngineMaps::set_tournassat_A1,
                  py::arg("phase"), py::arg("ist"), py::arg("value"),
-                 "Set Tournassat parameter A1 (nm) for phase and surface type index ist.")
+                 "Set Tournassat 2D-PB parameter a1 (dimensionless prefactor, default 1.4) for phase and surface type index ist.")
             .def("tournassat_A2", &ChemicalEngineMaps::tournassat_A2,
-                 "Return {phase: {ist: A2_nm}} for active surface types.")
+                 "Return {phase: {ist: a2}} (inverse screening factor in m2/C, default 11.0) for active surface types.")
             .def("set_tournassat_A2", &ChemicalEngineMaps::set_tournassat_A2,
                  py::arg("phase"), py::arg("ist"), py::arg("value"),
-                 "Set Tournassat parameter A2 (nm) for phase and surface type index ist.")
+                 "Set Tournassat 2D-PB parameter a2 (inverse screening factor in m2/C, default 11.0) for phase and surface type index ist.")
             .def("tournassat_A3", &ChemicalEngineMaps::tournassat_A3,
-                 "Return {phase: {ist: A3_nm}} for active surface types.")
+                 "Return {phase: {ist: a3}} (basal spillover charge offset in C/m2, default -0.02) for active surface types.")
             .def("set_tournassat_A3", &ChemicalEngineMaps::set_tournassat_A3,
                  py::arg("phase"), py::arg("ist"), py::arg("value"),
-                 "Set Tournassat parameter A3 (nm) for phase and surface type index ist.")
+                 "Set Tournassat 2D-PB parameter a3 (basal spillover charge offset in C/m2, default -0.02; 0.0 disables spillover) for phase and surface type index ist.")
 
             .def("capacitances_C1", &ChemicalEngineMaps::capacitances_C1,
                  "Return {phase: {ist: C1_F_m2}} for active surface types.")

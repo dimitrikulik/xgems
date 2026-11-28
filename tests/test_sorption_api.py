@@ -265,6 +265,64 @@ class TestModernizedSorptionAPI(unittest.TestCase):
             f"Psi_D={d_mod.surface_potentials_D()[pname]}"
         )
 
+    def test_tournassat_tce_spillover_api(self):
+        # 1. Baseline SC_TLM run via ChemicalEngine
+        eng_tlm = xgems.ChemicalEngine(str(CLAY_LST))
+        eng_tlm.setColdStart()
+        self.assertIn(eng_tlm.reequilibrate(False), (0, 2))
+        ka = eng_tlm.indexSorptionPhase("Mont2tlm")
+        self.assertGreaterEqual(ka, 0)
+        psi_d_tlm = eng_tlm.surfacePotentialD(ka, 1)
+
+        # 2. ChemicalEngine SC_TCE ('E') + Tournassat A1/A2/A3 getters & setters
+        eng = xgems.ChemicalEngine(str(CLAY_LST))
+        eng.setEilModelCode(ka, 1, "E")
+        eng.setTournassatA1(ka, 1, 1.4)
+        eng.setTournassatA2(ka, 1, 11.0)
+        eng.setTournassatA3(ka, 1, -0.02)
+
+        self.assertEqual(eng.eilModelCode(ka, 1), "E")
+        self.assertAlmostEqual(eng.tournassatA1(ka, 1), 1.4, places=12)
+        self.assertAlmostEqual(eng.tournassatA2(ka, 1), 11.0, places=12)
+        self.assertAlmostEqual(eng.tournassatA3(ka, 1), -0.02, places=12)
+
+        eng.setColdStart()
+        self.assertIn(eng.reequilibrate(False), (0, 2))
+        psi_c_spill = eng.surfacePotentialC(ka, 1)
+        psi_d_spill = eng.surfacePotentialD(ka, 1)
+        self.assertAlmostEqual(psi_c_spill, psi_d_spill, places=12)
+        self.assertLess(psi_d_spill, psi_d_tlm - 1e-3)
+
+        # Setting a3 = 0.0 disables spillover offset while keeping 2D-PB A1/A2
+        eng.setTournassatA3(ka, 1, 0.0)
+        self.assertAlmostEqual(eng.tournassatA3(ka, 1), 0.0, places=12)
+        eng.setColdStart()
+        self.assertIn(eng.reequilibrate(False), (0, 2))
+        psi_d_nospill = eng.surfacePotentialD(ka, 1)
+        self.assertLess(psi_d_spill, psi_d_nospill - 1e-3)
+
+        # 3. ChemicalEngineDicts SC_TCE ('E') + tournassat_A1..A3 getters & setters
+        d = xgems.ChemicalEngineDicts(str(CLAY_LST))
+        pname = d.sorption_phase_names()[ka]
+        d.set_eil_model_code(pname, 1, "E")
+        d.set_tournassat_A1(pname, 1, 1.4)
+        d.set_tournassat_A2(pname, 1, 11.0)
+        d.set_tournassat_A3(pname, 1, -0.02)
+
+        self.assertEqual(d.eil_model_codes()[pname][1], "E")
+        self.assertAlmostEqual(d.tournassat_A1()[pname][1], 1.4, places=12)
+        self.assertAlmostEqual(d.tournassat_A2()[pname][1], 11.0, places=12)
+        self.assertAlmostEqual(d.tournassat_A3()[pname][1], -0.02, places=12)
+
+        d.cold_start()
+        d.reequilibrate(False)
+        self.assertAlmostEqual(
+            d.surface_potentials_C()[pname][1],
+            d.surface_potentials_D()[pname][1],
+            places=12,
+        )
+        self.assertAlmostEqual(d.surface_potentials_D()[pname][1], psi_d_spill, places=6)
+
 
 if __name__ == "__main__":
     unittest.main()

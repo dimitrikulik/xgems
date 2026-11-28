@@ -1812,7 +1812,7 @@ public:
     auto surface_type_area_fractions() const -> SurfaceValuesMap;
     auto set_surface_type_area_fraction(const std::string &phase, Index ist, double value) -> void;
 
-    /// Returns Tournassat parameters A1, A2, A3 `{phase: {ist: val}}`.
+    /// Returns Tournassat 2D-PB parameters a1 (dimensionless), a2 (m2/C), and a3 (C/m2) `{phase: {ist: val}}`.
     auto tournassat_A1() const -> SurfaceValuesMap;
     auto set_tournassat_A1(const std::string &phase, Index ist, double value) -> void;
     auto tournassat_A2() const -> SurfaceValuesMap;

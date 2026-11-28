@@ -2697,19 +2697,19 @@ class Material;
     /// Sets the area fraction of surface type `ist` relative to total surface area of sorption phase `ka`.
     auto setSurfaceTypeAreaFraction(Index ka, Index ist, double value) -> void;
 
-    /// Returns Tournassat parameter A1 for clay edge surface type `ist` of sorption phase `ka`.
+    /// Returns Tournassat 2D-PB parameter a1 (dimensionless prefactor, default 1.4) for clay edge surface type `ist` of sorption phase `ka`.
     auto tournassatA1(Index ka, Index ist) const -> double;
-    /// Sets Tournassat parameter A1 for clay edge surface type `ist` of sorption phase `ka`.
+    /// Sets Tournassat 2D-PB parameter a1 (dimensionless prefactor, default 1.4) for clay edge surface type `ist` of sorption phase `ka`.
     auto setTournassatA1(Index ka, Index ist, double value) -> void;
 
-    /// Returns Tournassat parameter A2 for clay edge surface type `ist` of sorption phase `ka`.
+    /// Returns Tournassat 2D-PB parameter a2 (inverse screening factor in m2/C, default 11.0) for clay edge surface type `ist` of sorption phase `ka`.
     auto tournassatA2(Index ka, Index ist) const -> double;
-    /// Sets Tournassat parameter A2 for clay edge surface type `ist` of sorption phase `ka`.
+    /// Sets Tournassat 2D-PB parameter a2 (inverse screening factor in m2/C, default 11.0) for clay edge surface type `ist` of sorption phase `ka`.
     auto setTournassatA2(Index ka, Index ist, double value) -> void;
 
-    /// Returns Tournassat parameter A3 for clay edge surface type `ist` of sorption phase `ka`.
+    /// Returns Tournassat 2D-PB parameter a3 (basal spillover charge offset in C/m2, default -0.02) for clay edge surface type `ist` of sorption phase `ka`.
     auto tournassatA3(Index ka, Index ist) const -> double;
-    /// Sets Tournassat parameter A3 for clay edge surface type `ist` of sorption phase `ka`.
+    /// Sets Tournassat 2D-PB parameter a3 (basal spillover charge offset in C/m2, default -0.02) for clay edge surface type `ist` of sorption phase `ka`.
     auto setTournassatA3(Index ka, Index ist, double value) -> void;
 
     /// Returns capacitance density C1 (F/m2) of EIL 0-layer A on surface type `ist` of sorption phase `ka`.

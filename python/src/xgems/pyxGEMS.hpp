@@ -2794,32 +2794,32 @@ forwards to ``equilibrate(T, P, b)``.
         .def("tournassatA1", &ChemicalEngine::tournassatA1,
              py::arg("ka"), py::arg("ist"),
              R"doc(
-        Returns the Tournassat parameter A1 (nm) for sorption phase ka and surface type ist.
+        Returns the Tournassat 2D-PB spillover parameter a1 (dimensionless prefactor, default 1.4) for sorption phase ka and surface type ist.
         )doc")
         .def("setTournassatA1", &ChemicalEngine::setTournassatA1,
              py::arg("ka"), py::arg("ist"), py::arg("value"),
              R"doc(
-        Sets the Tournassat parameter A1 (nm) for sorption phase ka and surface type ist.
+        Sets the Tournassat 2D-PB spillover parameter a1 (dimensionless prefactor, default 1.4) for sorption phase ka and surface type ist.
         )doc")
         .def("tournassatA2", &ChemicalEngine::tournassatA2,
              py::arg("ka"), py::arg("ist"),
              R"doc(
-        Returns the Tournassat parameter A2 (nm) for sorption phase ka and surface type ist.
+        Returns the Tournassat 2D-PB spillover parameter a2 (inverse screening factor in m2/C, default 11.0) for sorption phase ka and surface type ist.
         )doc")
         .def("setTournassatA2", &ChemicalEngine::setTournassatA2,
              py::arg("ka"), py::arg("ist"), py::arg("value"),
              R"doc(
-        Sets the Tournassat parameter A2 (nm) for sorption phase ka and surface type ist.
+        Sets the Tournassat 2D-PB spillover parameter a2 (inverse screening factor in m2/C, default 11.0) for sorption phase ka and surface type ist.
         )doc")
         .def("tournassatA3", &ChemicalEngine::tournassatA3,
              py::arg("ka"), py::arg("ist"),
              R"doc(
-        Returns the Tournassat parameter A3 (nm) for sorption phase ka and surface type ist.
+        Returns the Tournassat 2D-PB spillover parameter a3 (basal spillover charge offset in C/m2, default -0.02; 0.0 disables spillover) for sorption phase ka and surface type ist.
         )doc")
         .def("setTournassatA3", &ChemicalEngine::setTournassatA3,
              py::arg("ka"), py::arg("ist"), py::arg("value"),
              R"doc(
-        Sets the Tournassat parameter A3 (nm) for sorption phase ka and surface type ist.
+        Sets the Tournassat 2D-PB spillover parameter a3 (basal spillover charge offset in C/m2, default -0.02; 0.0 disables spillover) for sorption phase ka and surface type ist.
         )doc")
         .def("capacitanceC1", &ChemicalEngine::capacitanceC1,
              py::arg("ka"), py::arg("ist"),
@@ -2936,7 +2936,7 @@ forwards to ``equilibrate(T, P, b)``.
         .def("eilModelCode", &ChemicalEngine::eilModelCode,
              py::arg("ka"), py::arg("ist"),
              R"doc(
-        Returns the EIL electrostatic model code character (e.g. 'N', 'C', 'D', 'B', '3', 'T') for sorption phase ka and surface type ist.
+        Returns the EIL electrostatic model code character (e.g. 'N', 'C', 'D', 'S' BSM, '3' 3LM, '4' 4LM, 'T' TLM, 'E' SC_TCE spillover) for sorption phase ka and surface type ist.
         )doc")
         .def("setEilModelCode", &ChemicalEngine::setEilModelCode,
              py::arg("ka"), py::arg("ist"), py::arg("code"),
