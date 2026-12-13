@@ -1896,6 +1896,11 @@ Activate multiple suppressed species given in the list.
             .def("set_sact_model_code", &ChemicalEngineMaps::set_sact_model_code,
                  py::arg("phase"), py::arg("ist"), py::arg("code"),
                  "Set single-character SACT model code for phase and surface type index ist.")
+            .def("zeff_modes", &ChemicalEngineMaps::zeff_modes,
+                 "Return {phase: zeff_mode} ('N','4','3','2','1','C','G') for sorption phases.")
+            .def("set_zeff_mode", &ChemicalEngineMaps::set_zeff_mode,
+                 py::arg("phase"), py::arg("code"),
+                 "Set single-character diffuse-layer z_eff / Grahame mode for sorption phase.")
 
             .def("site_densities", &ChemicalEngineMaps::site_densities,
                  "Return {phase: {iss: density}} for active surface site types.")
@@ -2012,7 +2017,7 @@ Activate multiple suppressed species given in the list.
                  "Return {phase: {ist: psiZ_V}} for active surface types.")
 
             .def("surface_type_species_moles", &ChemicalEngineMaps::surface_type_species_moles,
-                 "Return {iss: {ist: moles}} for Xfts surface site species mole amounts.")
+                 "Return {phase: {ist: moles}} for XFTS[ka][ist] surface species mole totals.")
             .def("occupied_surface_sites_moles", &ChemicalEngineMaps::occupied_surface_sites_moles,
                  "Return {iss: {ist: moles}} for Dfts occupied surface sites mole amounts.")
 

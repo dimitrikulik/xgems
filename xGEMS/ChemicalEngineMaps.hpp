@@ -42,6 +42,10 @@ using ValuesMap = std::map<std::string, double>;
  */
 using PhaseValuesMap = std::map<std::string, ValuesMap>;
 /**
+ * PhaseCodesMap maps phase name -> single-character code string.
+ */
+using PhaseCodesMap = std::map<std::string, std::string>;
+/**
  * SurfaceValuesMap maps sorption phase name -> {surface_type_or_site_index -> value}.
  */
 using SurfaceValuesMap = std::map<std::string, std::map<Index, double>>;
@@ -1795,8 +1799,12 @@ public:
     auto num_surface_types() const -> Index;
     /// Returns names of sorption phases in `0 .. FIa-1` order.
     auto sorption_phase_names() const -> std::vector<std::string>;
-    /// Returns effective mean-field valency of aqueous electrolyte (`Zeff`).
+    /// Returns global aqueous quartic RMS mean-field valency (`Zeff`).
     auto effective_electrolyte_valency() const -> double;
+    /// Returns per-sorption-phase z_eff / Grahame mode `{phase: code}` from `sMod[k][7]`.
+    auto zeff_modes() const -> PhaseCodesMap;
+    /// Sets per-sorption-phase z_eff / Grahame mode (`'N','4','3','2','1','C','G'`) on `sMod[k][7]`.
+    auto set_zeff_mode(const std::string &phase, const std::string &code) -> void;
 
     /// Returns sorbent specific surface area (m2/g) per sorption phase `{phase: SSA}`.
     auto sorbent_specific_surface_areas() const -> ValuesMap;
@@ -1901,8 +1909,8 @@ public:
     auto sorption_species_ln_exp_f() const -> PhaseValuesMap;
     auto sorption_species_ln_coulomb() const -> PhaseValuesMap;
 
-    /// Returns `XFTS[iss][ist]` and `D[iss][ist]` totals `{iss: {ist: moles}}`.
-    auto surface_type_species_moles() const -> SiteSurfaceValuesMap;
+    /// Returns `XFTS[ka][ist]` (`{phase: {ist: val}}`) and `D[iss][ist]` totals (`XFTS` indexed by sorption phase `ka`, `D` by site `iss`).
+    auto surface_type_species_moles() const -> SurfaceValuesMap;
     auto occupied_surface_sites_moles() const -> SiteSurfaceValuesMap;
 
     friend auto operator<<(std::ostream &out, const ChemicalEngineMaps &state) -> std::ostream &;

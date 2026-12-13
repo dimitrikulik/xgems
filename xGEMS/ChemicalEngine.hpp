@@ -2611,8 +2611,13 @@ class Material;
     /// Returns the number of sorption species in sorption phase `phase` (`0` if not a sorption phase).
     auto numSorptionSpeciesInPhase(std::string phase) const -> Index;
 
-    /// Returns the effective mean-field valency of the aqueous electrolyte (`Zeff`).
+    /// Returns the global aqueous quartic RMS mean-field valency (`Zeff`).
     auto effectiveElectrolyteValency() const -> double;
+
+    /// Returns per-phase diffuse-layer z_eff / multi-ion Grahame selector stored in `sMod[k][7]` ('N','4','3','2','1','C','G').
+    auto zeffMode(Index ka) const -> char;
+    /// Sets per-phase diffuse-layer z_eff / multi-ion Grahame selector in `sMod[k][7]` ('N','4','3','2','1','C','G').
+    auto setZeffMode(Index ka, char code) -> void;
 
     /// Converts general phase index `iphase` to sorption phase index `ka`, or `-1` if not a sorption phase.
     auto indexSorptionPhase(Index iphase) const -> Index;
@@ -2841,8 +2846,8 @@ class Material;
     /// Returns relative electrostatic potential (V) on slip plane Z for surface type `ist` of sorption phase `ka`.
     auto surfacePotentialZ(Index ka, Index ist) const -> double;
 
-    /// Returns total moles of surface species stored in `XFTS[iss][ist]`.
-    auto surfaceTypeSpeciesMoles(Index iss, Index ist) const -> double;
+    /// Returns total moles of surface species stored in `XFTS[ka][ist]` (by sorption phase index `ka` and domain `ist`).
+    auto surfaceTypeSpeciesMoles(Index ka, Index ist) const -> double;
     /// Returns total moles of occupied surface sites stored in `D[iss][ist]`.
     auto occupiedSurfaceSitesMoles(Index iss, Index ist) const -> double;
 

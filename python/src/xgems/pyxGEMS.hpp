@@ -2625,7 +2625,17 @@ forwards to ``equilibrate(T, P, b)``.
         )doc")
         .def("effectiveElectrolyteValency", &ChemicalEngine::effectiveElectrolyteValency,
              R"doc(
-        Returns the effective electrolyte valency used in electrostatic diffuse layer equations (ez).
+        Returns the global aqueous quartic RMS effective electrolyte valency (Zeff).
+        )doc")
+        .def("zeffMode", &ChemicalEngine::zeffMode,
+             py::arg("ka"),
+             R"doc(
+        Returns the diffuse-layer z_eff / Grahame mode code ('N','4','3','2','1','C','G') for sorption phase ka.
+        )doc")
+        .def("setZeffMode", &ChemicalEngine::setZeffMode,
+             py::arg("ka"), py::arg("code"),
+             R"doc(
+        Sets the diffuse-layer z_eff / Grahame mode code ('N','4','3','2','1','C','G') for sorption phase ka.
         )doc")
 
         .def("indexSorptionPhase",
@@ -3104,9 +3114,9 @@ forwards to ``equilibrate(T, P, b)``.
         )doc")
 
         .def("surfaceTypeSpeciesMoles", &ChemicalEngine::surfaceTypeSpeciesMoles,
-             py::arg("iss"), py::arg("ist"),
+             py::arg("ka"), py::arg("ist"),
              R"doc(
-        Returns the surface site species mole amount Xfts[iss][ist] for site type iss and surface type ist.
+        Returns total moles of surface species stored in XFTS[ka][ist] for sorption phase ka and surface domain ist.
         )doc")
         .def("occupiedSurfaceSitesMoles", &ChemicalEngine::occupiedSurfaceSitesMoles,
              py::arg("iss"), py::arg("ist"),

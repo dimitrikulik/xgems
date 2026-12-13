@@ -1130,6 +1130,22 @@ auto ChemicalEngineMaps::effective_electrolyte_valency() const -> double {
   return gem.effectiveElectrolyteValency();
 }
 
+auto ChemicalEngineMaps::zeff_modes() const -> PhaseCodesMap {
+  PhaseCodesMap out;
+  for (Index ka = 0; ka < gem.numSorptionPhases(); ++ka) {
+    const std::string pname = gem.phaseName_i(gem.indexPhaseFromSorptionPhase(ka));
+    const char ch = gem.zeffMode(ka);
+    out[pname] = (ch == '\0') ? std::string() : std::string(1, ch);
+  }
+  return out;
+}
+
+auto ChemicalEngineMaps::set_zeff_mode(const std::string &phase,
+                                       const std::string &code) -> void {
+  gem.setZeffMode(resolve_sorption_phase(gem, phase),
+                  parse_single_char_code(code, "set_zeff_mode"));
+}
+
 auto ChemicalEngineMaps::sorption_phase_names() const
     -> std::vector<std::string> {
   std::vector<std::string> names;
@@ -1544,15 +1560,17 @@ auto ChemicalEngineMaps::sorption_species_ln_coulomb() const -> PhaseValuesMap {
 }
 
 auto ChemicalEngineMaps::surface_type_species_moles() const
-    -> SiteSurfaceValuesMap {
-  SiteSurfaceValuesMap out;
-  const Index n_sites = gem.numSurfaceSiteTypes();
+    -> SurfaceValuesMap {
+  SurfaceValuesMap out;
+  const Index n_sorp = gem.numSorptionPhases();
   const Index n_surf = gem.numSurfaceTypes();
-  for (Index iss = 0; iss < n_sites; ++iss) {
+  for (Index ka = 0; ka < n_sorp; ++ka) {
+    const Index iph = gem.indexPhaseFromSorptionPhase(ka);
+    const std::string pname = gem.phaseName_i(iph);
     for (Index ist = 0; ist < n_surf; ++ist) {
-      const double val = gem.surfaceTypeSpeciesMoles(iss, ist);
+      const double val = gem.surfaceTypeSpeciesMoles(ka, ist);
       if (std::fabs(val) > 1e-300)
-        out[iss][ist] = val;
+        out[pname][ist] = val;
     }
   }
   return out;

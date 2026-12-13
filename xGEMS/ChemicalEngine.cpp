@@ -2057,6 +2057,8 @@ namespace xGEMS
     }
 
     auto ChemicalEngine::effectiveElectrolyteValency() const -> double { return pimpl->node->Get_Zeff(); }
+    auto ChemicalEngine::zeffMode(Index ka) const -> char { return pimpl->node->Get_ZeffMode(ka); }
+    auto ChemicalEngine::setZeffMode(Index ka, char code) -> void { pimpl->node->Set_ZeffMode(code, ka); }
 
     auto ChemicalEngine::indexSorptionPhase(Index iphase) const -> Index { return pimpl->node->k2ka(iphase); }
     auto ChemicalEngine::indexSorptionPhase(std::string phase) const -> Index { return pimpl->node->k2ka(phase); }
@@ -2182,7 +2184,7 @@ namespace xGEMS
     auto ChemicalEngine::surfacePotentialD(Index ka, Index ist) const -> double { return pimpl->node->Get_psi_D(ka, ist); }
     auto ChemicalEngine::surfacePotentialZ(Index ka, Index ist) const -> double { return pimpl->node->Get_psi_Z(ka, ist); }
 
-    auto ChemicalEngine::surfaceTypeSpeciesMoles(Index iss, Index ist) const -> double { return pimpl->node->Get_Xfts(iss, ist); }
+    auto ChemicalEngine::surfaceTypeSpeciesMoles(Index ka, Index ist) const -> double { return pimpl->node->Get_Xfts(ka, ist); }
     auto ChemicalEngine::occupiedSurfaceSitesMoles(Index iss, Index ist) const -> double { return pimpl->node->Get_Dfts(iss, ist); }
 
 } // namespace xGEMS

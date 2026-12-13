@@ -197,6 +197,11 @@ class TestModernizedSorptionAPI(unittest.TestCase):
                 self.assertAlmostEqual(q_a[pname][ist], engine.surfaceChargeMolA(ka, ist), places=8)
                 self.assertAlmostEqual(q_d[pname][ist], engine.surfaceChargeMolD(ka, ist), places=8)
                 self.assertAlmostEqual(cd_map[pname][ist], engine.diffuseLayerCapacitance(ka, ist), places=6)
+                self.assertAlmostEqual(
+                    xfts[pname][ist],
+                    engine.surfaceTypeSpeciesMoles(ka, ist),
+                    places=12,
+                )
 
         for ja in range(n_s_species):
             isp = engine.indexSpeciesFromSorptionSpecies(ja)
@@ -322,6 +327,19 @@ class TestModernizedSorptionAPI(unittest.TestCase):
             places=12,
         )
         self.assertAlmostEqual(d.surface_potentials_D()[pname][1], psi_d_spill, places=6)
+
+        # 4. zeffMode / setZeffMode and dict wrappers (I2-02)
+        orig_mode = eng.zeffMode(ka)
+        for m in ("N", "4", "3", "2", "1", "C", "G"):
+            eng.setZeffMode(ka, m)
+            self.assertEqual(eng.zeffMode(ka), m)
+        eng.setZeffMode(ka, orig_mode)
+
+        d.set_zeff_mode(pname, "G")
+        self.assertEqual(d.zeff_modes()[pname], "G")
+        d.cold_start()
+        d.reequilibrate(False)
+        d.set_zeff_mode(pname, orig_mode)
 
 
 if __name__ == "__main__":
