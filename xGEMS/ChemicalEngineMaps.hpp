@@ -1806,6 +1806,13 @@ public:
     /// Sets per-sorption-phase z_eff / Grahame mode (`'N','4','3','2','1','C','G'`) on `sMod[k][7]`.
     auto set_zeff_mode(const std::string &phase, const std::string &code) -> void;
 
+    /// Returns/sets optional W-18 pore-confined Donnan volume coupling parameters `{phase: val}`.
+    auto donnan_pore_fractions() const -> ValuesMap;
+    auto donnan_debye_multipliers() const -> ValuesMap;
+    auto set_donnan_pore_fraction(const std::string &phase, double max_pore_frac, double n_debye = 0.0) -> void;
+    auto donnan_thicknesses_nm(double n_debye = 2.0, double max_pore_frac = 1.0) const -> SurfaceValuesMap;
+    auto donnan_volumes_m3(double n_debye = 2.0, double max_pore_frac = 1.0) const -> SurfaceValuesMap;
+
     /// Returns sorbent specific surface area (m2/g) per sorption phase `{phase: SSA}`.
     auto sorbent_specific_surface_areas() const -> ValuesMap;
     /// Sets sorbent specific surface area (m2/g) for phase `phase` (synchronizes DATABR `aPH`).

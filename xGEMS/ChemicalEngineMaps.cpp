@@ -1146,6 +1146,45 @@ auto ChemicalEngineMaps::set_zeff_mode(const std::string &phase,
                   parse_single_char_code(code, "set_zeff_mode"));
 }
 
+auto ChemicalEngineMaps::donnan_pore_fractions() const -> ValuesMap {
+  ValuesMap out;
+  for (Index ka = 0; ka < gem.numSorptionPhases(); ++ka)
+    out[gem.phaseName_i(gem.indexPhaseFromSorptionPhase(ka))] =
+        gem.donnanPoreFraction(ka);
+  return out;
+}
+
+auto ChemicalEngineMaps::donnan_debye_multipliers() const -> ValuesMap {
+  ValuesMap out;
+  for (Index ka = 0; ka < gem.numSorptionPhases(); ++ka)
+    out[gem.phaseName_i(gem.indexPhaseFromSorptionPhase(ka))] =
+        gem.donnanDebyeMultiplier(ka);
+  return out;
+}
+
+auto ChemicalEngineMaps::set_donnan_pore_fraction(const std::string &phase,
+                                                  double max_pore_frac,
+                                                  double n_debye) -> void {
+  gem.setDonnanPoreFraction(resolve_sorption_phase(gem, phase), max_pore_frac,
+                            n_debye);
+}
+
+auto ChemicalEngineMaps::donnan_thicknesses_nm(double n_debye,
+                                               double max_pore_frac) const
+    -> SurfaceValuesMap {
+  return collect_active_surfaces(gem, [&](Index ka, Index ist) {
+    return gem.donnanThicknessNm(ka, ist, n_debye, max_pore_frac);
+  });
+}
+
+auto ChemicalEngineMaps::donnan_volumes_m3(double n_debye,
+                                           double max_pore_frac) const
+    -> SurfaceValuesMap {
+  return collect_active_surfaces(gem, [&](Index ka, Index ist) {
+    return gem.donnanVolumeM3(ka, ist, n_debye, max_pore_frac);
+  });
+}
+
 auto ChemicalEngineMaps::sorption_phase_names() const
     -> std::vector<std::string> {
   std::vector<std::string> names;

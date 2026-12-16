@@ -2637,6 +2637,56 @@ forwards to ``equilibrate(T, P, b)``.
              R"doc(
         Sets the diffuse-layer z_eff / Grahame mode code ('N','4','3','2','1','C','G') for sorption phase ka.
         )doc")
+        .def("donnanPoreFraction", &ChemicalEngine::donnanPoreFraction,
+             py::arg("ka"),
+             R"doc(
+        Returns the W-18 pore-confined Donnan max pore-water fraction for sorption phase ka (0 disables coupling).
+        )doc")
+        .def("donnan_pore_fraction", &ChemicalEngine::donnanPoreFraction,
+             py::arg("ka"),
+             R"doc(
+        Snake-case alias of donnanPoreFraction(ka).
+        )doc")
+        .def("donnanDebyeMultiplier", &ChemicalEngine::donnanDebyeMultiplier,
+             py::arg("ka"),
+             R"doc(
+        Returns the W-18 Donnan Debye-length multiplier override for sorption phase ka.
+        )doc")
+        .def("donnan_debye_multiplier", &ChemicalEngine::donnanDebyeMultiplier,
+             py::arg("ka"),
+             R"doc(
+        Snake-case alias of donnanDebyeMultiplier(ka).
+        )doc")
+        .def("setDonnanPoreFraction", &ChemicalEngine::setDonnanPoreFraction,
+             py::arg("ka"), py::arg("max_pore_frac"), py::arg("n_debye") = 0.0,
+             R"doc(
+        Sets optional W-18 pore-confined Donnan volume coupling for sorption phase ka (max_pore_frac <= 0 disables; n_debye > 0 overrides PB d_ex with n_debye * lambda_D before capping).
+        )doc")
+        .def("set_donnan_pore_fraction", &ChemicalEngine::setDonnanPoreFraction,
+             py::arg("ka"), py::arg("max_pore_frac"), py::arg("n_debye") = 0.0,
+             R"doc(
+        Snake-case alias of setDonnanPoreFraction(ka, max_pore_frac, n_debye).
+        )doc")
+        .def("donnanThicknessNm", &ChemicalEngine::donnanThicknessNm,
+             py::arg("ka"), py::arg("ist"), py::arg("n_debye") = 2.0, py::arg("max_pore_frac") = 1.0,
+             R"doc(
+        Evaluates W-18 effective Donnan layer thickness (nm) for sorption phase ka, domain ist.
+        )doc")
+        .def("donnan_thickness_nm", &ChemicalEngine::donnanThicknessNm,
+             py::arg("ka"), py::arg("ist"), py::arg("n_debye") = 2.0, py::arg("max_pore_frac") = 1.0,
+             R"doc(
+        Snake-case alias of donnanThicknessNm(ka, ist, n_debye, max_pore_frac).
+        )doc")
+        .def("donnanVolumeM3", &ChemicalEngine::donnanVolumeM3,
+             py::arg("ka"), py::arg("ist"), py::arg("n_debye") = 2.0, py::arg("max_pore_frac") = 1.0,
+             R"doc(
+        Evaluates W-18 effective Donnan volume (m3) for sorption phase ka, domain ist.
+        )doc")
+        .def("donnan_volume_m3", &ChemicalEngine::donnanVolumeM3,
+             py::arg("ka"), py::arg("ist"), py::arg("n_debye") = 2.0, py::arg("max_pore_frac") = 1.0,
+             R"doc(
+        Snake-case alias of donnanVolumeM3(ka, ist, n_debye, max_pore_frac).
+        )doc")
 
         .def("indexSorptionPhase",
              py::overload_cast<Index>(&ChemicalEngine::indexSorptionPhase, py::const_),

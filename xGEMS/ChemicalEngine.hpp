@@ -2619,6 +2619,17 @@ class Material;
     /// Sets per-phase diffuse-layer z_eff / multi-ion Grahame selector in `sMod[k][7]` ('N','4','3','2','1','C','G').
     auto setZeffMode(Index ka, char code) -> void;
 
+    /// Sets optional W-18 pore-confined Donnan volume coupling for sorption phase `ka` (`max_pore_frac <= 0` disables; `n_debye > 0` overrides PB `d_ex` with `n_debye * lambda_D` before capping).
+    auto setDonnanPoreFraction(Index ka, double max_pore_frac, double n_debye = 0.0) -> void;
+    /// Returns optional W-18 pore-confined Donnan max pore-water fraction (`SorMc[k*16+10]`, 0 if disabled) for sorption phase `ka`.
+    auto donnanPoreFraction(Index ka) const -> double;
+    /// Returns optional W-18 Donnan Debye-length multiplier override (`SorMc[k*16+15]`) for sorption phase `ka`.
+    auto donnanDebyeMultiplier(Index ka) const -> double;
+    /// Evaluates W-18 effective Donnan layer thickness (nm) on surface type `ist` of sorption phase `ka` (capped by `max_pore_frac * Vw / area`).
+    auto donnanThicknessNm(Index ka, Index ist, double n_debye = 2.0, double max_pore_frac = 1.0) const -> double;
+    /// Evaluates W-18 effective Donnan volume (m3) on surface type `ist` of sorption phase `ka`.
+    auto donnanVolumeM3(Index ka, Index ist, double n_debye = 2.0, double max_pore_frac = 1.0) const -> double;
+
     /// Converts general phase index `iphase` to sorption phase index `ka`, or `-1` if not a sorption phase.
     auto indexSorptionPhase(Index iphase) const -> Index;
 

@@ -1901,6 +1901,19 @@ Activate multiple suppressed species given in the list.
             .def("set_zeff_mode", &ChemicalEngineMaps::set_zeff_mode,
                  py::arg("phase"), py::arg("code"),
                  "Set single-character diffuse-layer z_eff / Grahame mode for sorption phase.")
+            .def("donnan_pore_fractions", &ChemicalEngineMaps::donnan_pore_fractions,
+                 "Return {phase: max_pore_frac} for W-18 Donnan coupling (0 disables).")
+            .def("donnan_debye_multipliers", &ChemicalEngineMaps::donnan_debye_multipliers,
+                 "Return {phase: n_debye} for W-18 Donnan Debye-length multiplier override.")
+            .def("set_donnan_pore_fraction", &ChemicalEngineMaps::set_donnan_pore_fraction,
+                 py::arg("phase"), py::arg("max_pore_frac"), py::arg("n_debye") = 0.0,
+                 "Set W-18 pore-confined Donnan volume coupling for sorption phase.")
+            .def("donnan_thicknesses_nm", &ChemicalEngineMaps::donnan_thicknesses_nm,
+                 py::arg("n_debye") = 2.0, py::arg("max_pore_frac") = 1.0,
+                 "Return {phase: {ist: d_Donnan_nm}} for active surface domains.")
+            .def("donnan_volumes_m3", &ChemicalEngineMaps::donnan_volumes_m3,
+                 py::arg("n_debye") = 2.0, py::arg("max_pore_frac") = 1.0,
+                 "Return {phase: {ist: V_Donnan_m3}} for active surface domains.")
 
             .def("site_densities", &ChemicalEngineMaps::site_densities,
                  "Return {phase: {iss: density}} for active surface site types.")

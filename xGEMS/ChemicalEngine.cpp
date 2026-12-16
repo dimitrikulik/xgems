@@ -2060,6 +2060,27 @@ namespace xGEMS
     auto ChemicalEngine::zeffMode(Index ka) const -> char { return pimpl->node->Get_ZeffMode(ka); }
     auto ChemicalEngine::setZeffMode(Index ka, char code) -> void { pimpl->node->Set_ZeffMode(code, ka); }
 
+    auto ChemicalEngine::setDonnanPoreFraction(Index ka, double max_pore_frac, double n_debye) -> void
+    {
+        pimpl->node->Set_DonnanPoreFrac(max_pore_frac, ka, n_debye);
+    }
+    auto ChemicalEngine::donnanPoreFraction(Index ka) const -> double
+    {
+        return pimpl->node->Get_DonnanPoreFrac(ka);
+    }
+    auto ChemicalEngine::donnanDebyeMultiplier(Index ka) const -> double
+    {
+        return pimpl->node->Get_DonnanDebyeMult(ka);
+    }
+    auto ChemicalEngine::donnanThicknessNm(Index ka, Index ist, double n_debye, double max_pore_frac) const -> double
+    {
+        return pimpl->node->Calc_DonnanThickness_nm(ka, ist, n_debye, max_pore_frac);
+    }
+    auto ChemicalEngine::donnanVolumeM3(Index ka, Index ist, double n_debye, double max_pore_frac) const -> double
+    {
+        return pimpl->node->Calc_DonnanVolume_m3(ka, ist, n_debye, max_pore_frac);
+    }
+
     auto ChemicalEngine::indexSorptionPhase(Index iphase) const -> Index { return pimpl->node->k2ka(iphase); }
     auto ChemicalEngine::indexSorptionPhase(std::string phase) const -> Index { return pimpl->node->k2ka(phase); }
     auto ChemicalEngine::indexPhaseFromSorptionPhase(Index ka) const -> Index { return pimpl->node->ka2k(ka); }

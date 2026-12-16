@@ -341,6 +341,58 @@ class TestModernizedSorptionAPI(unittest.TestCase):
         d.reequilibrate(False)
         d.set_zeff_mode(pname, orig_mode)
 
+        # 5. W-18 pore-confined Donnan volume coupling
+        g_eng = xgems.ChemicalEngine(str(ALUSIO_LST))
+        g_eng.reequilibrate(False)
+        ka_g = 0
+        self.assertAlmostEqual(g_eng.donnan_pore_fraction(ka_g), 0.0, places=12)
+        xdl_default = g_eng.diffuseLayerThickness(ka_g, 0)
+        vw_m3 = g_eng.phaseVolume(0)
+        area_m2 = (
+            g_eng.sorbentMassGrams(g_eng.indexPhaseFromSorptionPhase(ka_g))
+            * g_eng.sorbentSpecificSurfaceArea(ka_g)
+            * g_eng.surfaceTypeAreaFraction(ka_g, 0)
+        )
+        d_dilute = g_eng.donnan_thickness_nm(ka_g, 0, 2.0, 1.0)
+        v_dilute = g_eng.donnan_volume_m3(ka_g, 0, 2.0, 1.0)
+        self.assertGreater(d_dilute, 0.0)
+        self.assertAlmostEqual(v_dilute, area_m2 * d_dilute * 1e-9, places=12)
+
+        tiny_frac = 1e-4
+        expected_cap_nm = (tiny_frac * vw_m3 / area_m2) * 1e9
+        self.assertAlmostEqual(
+            g_eng.donnan_thickness_nm(ka_g, 0, 2.0, tiny_frac), expected_cap_nm, places=6
+        )
+        self.assertAlmostEqual(
+            g_eng.donnan_volume_m3(ka_g, 0, 2.0, tiny_frac), tiny_frac * vw_m3, places=12
+        )
+
+        g_eng.set_donnan_pore_fraction(ka_g, tiny_frac, 2.0)
+        self.assertAlmostEqual(g_eng.donnan_pore_fraction(ka_g), tiny_frac, places=12)
+        self.assertAlmostEqual(g_eng.donnan_debye_multiplier(ka_g), 2.0, places=12)
+        g_eng.reequilibrate(False)
+        self.assertAlmostEqual(
+            g_eng.diffuseLayerThickness(ka_g, 0), expected_cap_nm, places=4
+        )
+        g_eng.set_donnan_pore_fraction(ka_g, 0.0, 0.0)
+        g_eng.reequilibrate(False)
+        self.assertAlmostEqual(
+            g_eng.diffuseLayerThickness(ka_g, 0), xdl_default, places=9
+        )
+
+        gd = xgems.ChemicalEngineDicts(str(ALUSIO_LST))
+        gd.reequilibrate(False)
+        gpname = gd.sorption_phase_names()[0]
+        gd.set_donnan_pore_fraction(gpname, tiny_frac, 2.0)
+        self.assertAlmostEqual(gd.donnan_pore_fractions()[gpname], tiny_frac, places=12)
+        self.assertAlmostEqual(gd.donnan_debye_multipliers()[gpname], 2.0, places=12)
+        self.assertAlmostEqual(
+            gd.donnan_thicknesses_nm(2.0, tiny_frac)[gpname][0], expected_cap_nm, places=6
+        )
+        self.assertAlmostEqual(
+            gd.donnan_volumes_m3(2.0, tiny_frac)[gpname][0], tiny_frac * vw_m3, places=12
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
